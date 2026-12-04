@@ -1097,6 +1097,16 @@
     .mention-me { background: var(--accent-soft); border-radius: 4px; padding: 0 3px; }
     #profileViewModal .modal-card { text-align: center; }
     #profileViewModal .pv-btn { min-height: 46px; border-radius: 10px; font-weight: 800; width: 100%; }
+
+    .framed { position: relative; overflow: visible !important; }
+    .pv-avatar.framed { margin-bottom: 20px; }
+    .name-star_shine { background: linear-gradient(90deg, #ffd700, #fffbe6, #ffd700, #ff9a3c, #ffd700); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; animation: nameShine 2.6s linear infinite; font-weight: 800; }
+    .name-star_shine::after { content: "✦"; margin-left: 3px; -webkit-text-fill-color: #ffe066; animation: twinkle 1.3s ease-in-out infinite; }
+    @keyframes nameShine { to { background-position: 200% center; } }
+    @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+    .star-row { margin: 12px 0; text-align: left; font-size: 13px; }
+    .star-bar { height: 10px; background: var(--bg-input); border-radius: 6px; overflow: hidden; margin-top: 5px; }
+    .star-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width .4s; }
   </style>
 </head>
 <body>
@@ -1148,6 +1158,7 @@
         <div class="top-actions">
           <button class="owner-top-btn" id="openOwnerPanelBtn">👑 Owner</button>
           <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔔</button>
+          <button class="icon-btn" id="starsBtn" title="My Stars" style="width:auto; padding:0 10px; font-weight:800;">⭐ <span id="starsCount">0</span></button>
           <button class="icon-btn" id="openTncBtn" title="Terms & Conditions">📜</button>
           <button class="icon-btn" id="openSettingsBtn" title="Settings & Age">⚙️</button>
         </div>
@@ -1481,6 +1492,19 @@
           ⏳ Save Mailbox Countdown
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- STARS MODAL -->
+  <div class="modal-backdrop" id="starsModal">
+    <div class="modal-card">
+      <h3>⭐ My Stars</h3>
+      <div style="font-size:30px; font-weight:800; margin:6px 0;" id="sTotal">0</div>
+      <div class="star-row"><span id="sMsgsTxt"></span><div class="star-bar"><i id="sMsgsBar"></i></div></div>
+      <div class="star-row"><span id="sMinsTxt"></span><div class="star-bar"><i id="sMinsBar"></i></div></div>
+      <div class="star-row" id="sEarned"></div>
+      <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">Max 50 stars per day (resets at midnight IST). Messages need 3+ characters and a 5 second gap. 🛒 Shop and badge requests come in Phase 3.</div>
+      <button class="btn-primary" id="starsCloseBtn" style="width:100%; min-height:46px; border-radius:10px;">Close</button>
     </div>
   </div>
 
@@ -2163,6 +2187,7 @@
         return;
       }
       notifyMentions(rawText);
+      setTimeout(starBeat, 1500);
 
       if (data && data.room_id === state.activeRoom.id) {
         if (!state.messages.some((m) => m.id === data.id)) {
@@ -2469,6 +2494,8 @@
       els.myAvatar.style.backgroundSize = "cover";
       els.myAvatar.style.backgroundPosition = "center";
       els.myAvatar.style.color = myUrl ? "transparent" : "";
+      els.myAvatar.className = "avatar " + frameClass(state.user.username);
+      els.myDisplayName.className = "profile-name " + nameClass(state.user.username);
       els.myAvatar.childNodes[0].nodeValue = state.user.displayName.charAt(0).toUpperCase();
 
       const badgeText = isOwner ? "Owner" : (srv?.badge_text || "Member");
@@ -2611,10 +2638,10 @@
             const item = document.createElement("div");
             item.className = `chat-item ${state.activeRoom.id === roomId ? "active" : ""}`;
             item.innerHTML = `
-              <div class="avatar" style="background:#3b82f6;">${friendUname.charAt(0).toUpperCase()}</div>
+              <div class="avatar ${frameClass(friendUname)}" style="background:#3b82f6;${avatarCss(friendUname)}">${friendUname.charAt(0).toUpperCase()}</div>
               <div class="chat-item-body">
                 <div class="chat-item-top">
-                  <span class="chat-item-title">@${escapeHTML(friendUname)} ${renderBadgeHTML(friendUname)}</span>
+                  <span class="chat-item-title"><span class="${nameClass(friendUname)}">@${escapeHTML(friendUname)}</span> ${renderBadgeHTML(friendUname)}</span>
                   <span class="chat-item-time">DM</span>
                 </div>
                 <div class="chat-item-sub">Private 1-on-1 chat</div>
@@ -2674,10 +2701,10 @@
           card.className = "request-card";
           card.innerHTML = `
             <div style="display:flex; align-items:center; gap:9px; min-width:0;">
-              <div class="avatar sm" style="background:#6366f1;${avatarCss(u.username)}">${u.username.charAt(0).toUpperCase()}</div>
+              <div class="avatar sm ${frameClass(u.username)}" style="background:#6366f1;${avatarCss(u.username)}">${u.username.charAt(0).toUpperCase()}</div>
               <div style="min-width:0;">
                 <div style="display:flex; align-items:center; gap:5px;">
-                  <span class="profile-name">@${escapeHTML(u.username)}</span>
+                  <span class="profile-name ${nameClass(u.username)}">@${escapeHTML(u.username)}</span>
                   ${renderBadgeHTML(u.username)}
                 </div>
                 <div style="font-size:11px; color:var(--text-secondary);">${escapeHTML(u.display_name || "Member")}</div>
@@ -2819,7 +2846,7 @@
           ${
             !isOut
               ? !isGrouped
-                ? `<div class="avatar sm" style="background:${avatarBg};${avatarCss(msg.sender)}">${avatarLetter}</div>`
+                ? `<div class="avatar sm ${frameClass(msg.sender)}" style="background:${avatarBg};${avatarCss(msg.sender)}">${avatarLetter}</div>`
                 : `<div class="avatar-spacer"></div>`
               : ""
           }
@@ -2827,7 +2854,7 @@
             ${
               !isGrouped
                 ? `<div class="msg-sender-line">
-                    <span class="msg-sender-name">@${escapeHTML(msg.sender)}</span>
+                    <span class="msg-sender-name ${nameClass(msg.sender)}">@${escapeHTML(msg.sender)}</span>
                     ${renderBadgeHTML(msg.sender)}
                   </div>`
                 : ""
@@ -3307,6 +3334,8 @@
       const me = state.user.username;
       paintAvatarEl($("pvAvatar"), username, username === me ? state.user.color : "#3b82f6");
       $("pvName").textContent = prof.display_name || username;
+      $("pvName").className = nameClass(username);
+      $("pvAvatar").className = "pv-avatar " + frameClass(username);
       $("pvHandle").textContent = "@" + username;
       $("pvBadge").innerHTML = renderBadgeHTML(username);
       $("pvBio").textContent = prof.bio || "No bio yet.";
@@ -3376,6 +3405,57 @@
       };
     }
 
+    /* ==========================================================================
+       13. PHASE 2: CRIMSON COBRA FRAME, SHINING NAME, STARS
+       ========================================================================== */
+    const COBRA_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d55"/><stop offset="1" stop-color="#6b0017"/></linearGradient></defs><path d="M12 36C12 14 32 2 50 2s38 12 38 34C76 25 63 21 50 21S24 25 12 36Z" fill="url(#g)" stroke="#2a000c" stroke-width="1.5"/><circle cx="50" cy="50" r="36" fill="none" stroke="url(#g)" stroke-width="7"/><circle cx="50" cy="50" r="36" fill="none" stroke="#ffc2cf" stroke-width="1.8" stroke-dasharray="2.5 3.5" opacity=".7"/><circle cx="41" cy="12" r="2.4" fill="#ffd60a"/><circle cx="59" cy="12" r="2.4" fill="#ffd60a"/><path d="M50 18v6m0 0l-3 3m3-3l3 3" stroke="#ffd60a" stroke-width="1.2" fill="none"/></svg>';
+    let starInfo = null;
+
+    function frameClass(u) {
+      const p = state.profilesMap[u];
+      const f = (p && p.frame) || (p && p.role === "owner" ? "crimson_cobra" : "");
+      return f ? "framed frame-" + f.replace(/[^a-z_]/g, "") : "";
+    }
+
+    function nameClass(u) {
+      const p = state.profilesMap[u];
+      const n = (p && p.name_style) || (p && p.role === "owner" ? "star_shine" : "");
+      return n ? "name-" + n.replace(/[^a-z_]/g, "") : "";
+    }
+
+    async function starBeat() {
+      if (!sb || !state.user || document.hidden || !isTncAccepted()) return;
+      const { data, error } = await sb.rpc("star_heartbeat", { p_username: state.user.username, p_pass_hash: state.user.passHash || "" });
+      if (error || !data || !data.ok) return;
+      const gained = starInfo ? data.stars - starInfo.stars : 0;
+      starInfo = data;
+      $("starsCount").textContent = data.stars;
+      if (gained > 0) showToast(`⭐ +${gained} stars earned!`, "var(--success)");
+      if ($("starsModal").classList.contains("open")) renderStars();
+    }
+
+    function renderStars() {
+      const d = starInfo || { stars: 0, msgs: 0, mins: 0, earned: 0 };
+      const m = Math.min(d.msgs, 10), t = Math.min(d.mins, 10);
+      $("sTotal").textContent = d.stars + " ⭐";
+      $("sMsgsTxt").textContent = `💬 Messages today: ${m}/10 ${m >= 10 ? "✅ +25 claimed" : "(+25 ⭐ at 10)"}`;
+      $("sMinsTxt").textContent = `⏱️ Active minutes: ${t}/10 ${t >= 10 ? "✅ +25 claimed" : "(+25 ⭐ at 10)"}`;
+      $("sMsgsBar").style.width = m * 10 + "%";
+      $("sMinsBar").style.width = t * 10 + "%";
+      $("sEarned").textContent = `Earned today: ${d.earned}/50`;
+    }
+
+    function initPhase2() {
+      const st = document.createElement("style");
+      st.textContent = '.frame-crimson_cobra::after{content:"";position:absolute;inset:-12%;background:url("data:image/svg+xml,' + encodeURIComponent(COBRA_SVG) + '") center/100% 100% no-repeat;pointer-events:none;z-index:2;filter:drop-shadow(0 0 5px rgba(225,29,72,.8));}';
+      document.head.appendChild(st);
+      $("starsBtn").onclick = () => { renderStars(); $("starsModal").classList.add("open"); starBeat(); };
+      $("starsCloseBtn").onclick = () => $("starsModal").classList.remove("open");
+      $("starsModal").onclick = (e) => { if (e.target.id === "starsModal") $("starsModal").classList.remove("open"); };
+      setTimeout(starBeat, 3000);
+      setInterval(starBeat, 60000);
+    }
+
     async function bootApp() {
       const savedTheme = localStorage.getItem("nexuschat_theme");
       if (savedTheme) {
@@ -3395,6 +3475,7 @@
       setupEventListeners();
       initUpgrades();
       initPhase1();
+      initPhase2();
 
       // Migrate v1 user session seamlessly if present
       const savedV2 = localStorage.getItem("nexuschat_v2_user");
