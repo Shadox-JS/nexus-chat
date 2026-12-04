@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NexusChat v2.0 — Real-Time World & Private Messenger</title>
+  <title>NexusChat v2.1 — Real-Time World & Private Messenger</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root, [data-theme="midnight"] {
@@ -449,6 +449,48 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 5px;
+    }
+
+    /* UPDATE COUNTDOWN BANNER IN MAILBOX */
+    .update-countdown-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(245, 158, 11, 0.16));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 8px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .update-countdown-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.25);
+      color: #fbbf24;
+      margin-bottom: 5px;
+    }
+
+    .update-countdown-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .update-countdown-clock {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fbbf24;
+      background: rgba(0, 0, 0, 0.32);
+      padding: 7px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
     }
 
     .mail-card {
@@ -899,11 +941,11 @@
       color: var(--accent);
     }
 
-    /* OWNER PANEL TABS */
+    /* OWNER PANEL 5 TABS */
     .owner-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
       background: var(--bg-input);
       padding: 4px;
       border-radius: 9px;
@@ -911,8 +953,8 @@
     }
 
     .owner-tab-btn {
-      padding: 7px 4px;
-      font-size: 11px;
+      padding: 7px 2px;
+      font-size: 10.5px;
       font-weight: 800;
       border-radius: 6px;
       color: var(--text-secondary);
@@ -1255,13 +1297,14 @@
         <h3 style="margin:0; color:#f59e0b;">👑 Owner Control Panel</h3>
         <button class="icon-btn" id="closeOwnerBtn">✕</button>
       </div>
-      <p>Server-verified admin controls for badges, suspensions, warnings, and word logs.</p>
+      <p>Server-verified admin controls for badges, suspensions, warnings, logs, and update timer.</p>
 
       <div class="owner-tabs">
-        <button class="owner-tab-btn active" data-otab="badges">🏷️ Badges</button>
-        <button class="owner-tab-btn" data-otab="suspend">🚫 Suspend</button>
+        <button class="owner-tab-btn active" data-otab="badges">🏷️ Badge</button>
+        <button class="owner-tab-btn" data-otab="suspend">🚫 Ban</button>
         <button class="owner-tab-btn" data-otab="warn">⚠️ Warn</button>
         <button class="owner-tab-btn" data-otab="logs">📜 Logs</button>
+        <button class="owner-tab-btn" data-otab="timer">⏳ Timer</button>
       </div>
 
       <!-- TAB 1: CUSTOM BADGES -->
@@ -1272,7 +1315,7 @@
         </div>
         <div class="form-group">
           <label>Custom Badge Name (Default: Member)</label>
-          <input type="text" class="form-control" id="ownerBadgeText" placeholder="e.g. VIP, Tester, OG, Legend" maxlength="16" />
+          <input type="text" class="form-control" id="ownerBadgeText" placeholder="e.g. VIP, OG, BOT#1, Legend" maxlength="16" />
         </div>
         <div class="form-group">
           <label>Badge Color</label>
@@ -1357,6 +1400,28 @@
         </div>
         <div id="modLogsList" style="max-height:280px; overflow-y:auto;"></div>
       </div>
+
+      <!-- TAB 5: MAILBOX UPDATE COUNTDOWN TIMER -->
+      <div id="ownerTabTimer" style="display:none;">
+        <div class="form-group">
+          <label>Update Title (Shown in everyone's Mailbox)</label>
+          <input type="text" class="form-control" id="ownerTimerTitle" placeholder="e.g. NexusChat v2.2 Major Update" maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label>Countdown Duration</label>
+          <select class="form-control" id="ownerTimerHours">
+            <option value="24">1 Day (24 Hours)</option>
+            <option value="48">2 Days (48 Hours)</option>
+            <option value="72">3 Days (72 Hours)</option>
+            <option value="120" selected>5 Days (120 Hours)</option>
+            <option value="168">7 Days (1 Week)</option>
+            <option value="0">❌ Hide / Turn Off Timer</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="applyUpdateTimerBtn" style="width:100%; padding:11px; background:#f59e0b;">
+          ⏳ Save Mailbox Countdown
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1422,6 +1487,7 @@
       profilesList: [],
       requests: [],
       mailbox: [],
+      updateTimer: null,
       replyTo: null,
       selectedMsgForSheet: null,
       soundEnabled: true,
@@ -1462,7 +1528,7 @@
     };
 
     /* ==========================================================================
-       4. UTILITIES (RELATIVE TIME, TOAST, SOUND, HASHING)
+       4. UTILITIES (RELATIVE TIME, TOAST, SOUND, HASHING, COUNTDOWN)
        ========================================================================== */
     function formatRelativeTime(isoString) {
       if (!isoString) return "Just now";
@@ -1476,6 +1542,23 @@
       if (days < 30) return `${days}d ago`;
       const months = Math.floor(days / 30);
       return `${months}mo ago`;
+    }
+
+    function formatCountdownString(targetIso) {
+      if (!targetIso) return null;
+      const rem = new Date(targetIso).getTime() - Date.now();
+      if (rem <= 0) return "🎉 UPDATE LIVE! Refresh App";
+      const d = Math.floor(rem / (1000 * 60 * 60 * 24));
+      const h = Math.floor((rem / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((rem / (1000 * 60)) % 60);
+      const s = Math.floor((rem / 1000) % 60);
+      return `${String(d).padStart(2, "0")}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+    }
+
+    function updateMailboxCountdownClock() {
+      const clockEl = $("mailboxUpdateClock");
+      if (!clockEl || !state.updateTimer || !state.updateTimer.next_update_at) return;
+      clockEl.textContent = formatCountdownString(state.updateTimer.next_update_at);
     }
 
     function showToast(msg, borderColor = "var(--accent)") {
@@ -1833,14 +1916,15 @@
     }
 
     /* ==========================================================================
-       7. DATA OPERATIONS (PROFILES, REQUESTS, MAILBOX, MESSAGES, DELETE)
+       7. DATA OPERATIONS (PROFILES, REQUESTS, MAILBOX, TIMER, MESSAGES, DELETE)
        ========================================================================== */
     async function loadAllData() {
       if (!sb || !state.user) return;
-      const [profRes, reqRes, mailRes] = await Promise.all([
+      const [profRes, reqRes, mailRes, timerRes] = await Promise.all([
         sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
         sb.from("requests").select("*").or(`from_user.eq.${state.user.username},to_user.eq.${state.user.username}`),
-        sb.from("mailbox").select("*").eq("to_user", state.user.username).order("created_at", { ascending: false }).limit(50)
+        sb.from("mailbox").select("*").eq("to_user", state.user.username).order("created_at", { ascending: false }).limit(50),
+        sb.from("app_settings").select("*").eq("id", "main").limit(1)
       ]);
 
       if (profRes.data) {
@@ -1855,6 +1939,9 @@
       }
       if (reqRes.data) state.requests = reqRes.data;
       if (mailRes.data) state.mailbox = mailRes.data;
+      if (timerRes && timerRes.data && timerRes.data.length > 0) {
+        state.updateTimer = timerRes.data[0];
+      }
 
       updateProfileUI();
       updateBadgesCounts();
@@ -1900,7 +1987,6 @@
       const hasBadWord = containsSensitiveWord(rawText);
       if (hasBadWord) {
         if (state.activeRoom.id === "world_u18") {
-          // Block message in -18 room & log to Owner Panel
           await sb.rpc("log_moderation_event", {
             p_username: state.user.username,
             p_room_id: "world_u18",
@@ -1910,7 +1996,6 @@
           els.messageInput.value = "";
           return showToast("🚫 Restricted word blocked in -18 Lobby & reported to Owner!", "var(--danger)");
         } else if (state.activeRoom.id === "world_18plus") {
-          // Allow message in 18+ room, silently log to Owner Panel
           sb.rpc("log_moderation_event", {
             p_username: state.user.username,
             p_room_id: "world_18plus",
@@ -2000,7 +2085,7 @@
     }
 
     /* ==========================================================================
-       8. OWNER PANEL ACTIONS
+       8. OWNER PANEL ACTIONS (BADGE, SUSPEND, WARNING, LOGS, UPDATE TIMER)
        ========================================================================== */
     async function ownerAssignBadge(resetToMember = false) {
       const target = $("ownerBadgeUser").value.replace(/^@/, "").trim().toLowerCase();
@@ -2071,6 +2156,27 @@
       }
       $("ownerWarnCustom").value = "";
       showToast(`⚠️ Warning delivered to @${target}'s Mailbox!`, "var(--success)");
+    }
+
+    async function ownerSaveUpdateTimer() {
+      const title = $("ownerTimerTitle").value.trim() || "Next Major Update";
+      const hours = parseInt($("ownerTimerHours").value, 10);
+
+      const { data, error } = await sb.rpc("owner_set_update_timer", {
+        p_owner: state.user.username,
+        p_pass_hash: state.user.passHash || "",
+        p_title: title,
+        p_hours: hours
+      });
+
+      if (error || data !== "OK") {
+        return showToast("Timer error: " + (data || error?.message), "var(--danger)");
+      }
+      await loadAllData();
+      showToast(
+        hours <= 0 ? "Countdown hidden from Mailbox." : `⏳ Mailbox countdown set for ${hours} hours!`,
+        "var(--success)"
+      );
     }
 
     async function ownerLoadModLogs() {
@@ -2158,6 +2264,11 @@
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "requests" },
+          () => loadAllData()
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "app_settings" },
           () => loadAllData()
         )
         .on(
@@ -2411,6 +2522,18 @@
           });
         }
       } else if (state.activeTab === "mailbox") {
+        // LIVE UPDATE COUNTDOWN CARD AT TOP OF MAILBOX
+        if (state.updateTimer && state.updateTimer.next_update_at) {
+          const timerBox = document.createElement("div");
+          timerBox.className = "update-countdown-card";
+          timerBox.innerHTML = `
+            <span class="update-countdown-badge">⏳ Next Update Countdown</span>
+            <div class="update-countdown-title">${escapeHTML(state.updateTimer.update_title || "Next Major Update")}</div>
+            <div class="update-countdown-clock" id="mailboxUpdateClock">${formatCountdownString(state.updateTimer.next_update_at)}</div>
+          `;
+          els.sidebarList.appendChild(timerBox);
+        }
+
         const lbl = document.createElement("div");
         lbl.className = "section-label";
         lbl.textContent = `System & Owner Mailbox (${state.mailbox.length})`;
@@ -2561,7 +2684,11 @@
       $("ownerTabSuspend").style.display = tabKey === "suspend" ? "block" : "none";
       $("ownerTabWarn").style.display = tabKey === "warn" ? "block" : "none";
       $("ownerTabLogs").style.display = tabKey === "logs" ? "block" : "none";
+      $("ownerTabTimer").style.display = tabKey === "timer" ? "block" : "none";
       if (tabKey === "logs") ownerLoadModLogs();
+      if (tabKey === "timer" && state.updateTimer) {
+        $("ownerTimerTitle").value = state.updateTimer.update_title || "";
+      }
     }
 
     /* ==========================================================================
@@ -2752,6 +2879,7 @@
       $("applySuspendBtn").onclick = ownerSuspendUser;
       $("sendWarnBtn").onclick = ownerSendWarning;
       $("refreshLogsBtn").onclick = ownerLoadModLogs;
+      $("applyUpdateTimerBtn").onclick = ownerSaveUpdateTimer;
 
       // Color Picker & Auth Modal
       let selectedColor = AVATAR_COLORS[0];
@@ -2780,6 +2908,9 @@
 
       $("saveProfileBtn").onclick = () => handleAuthSubmit(selectedColor);
 
+      // Live 1-second tick for Mailbox Update Countdown
+      setInterval(updateMailboxCountdownClock, 1000);
+
       // Refresh relative timestamps every 30 seconds
       setInterval(() => {
         if (state.messages.length > 0) renderMessages();
@@ -2796,7 +2927,7 @@
       }
 
       if (sb) {
-        els.connectionBadge.textContent = "LIVE v2";
+        els.connectionBadge.textContent = "LIVE v2.1";
         els.connectionBadge.classList.add("live");
       } else {
         els.connectionBadge.textContent = "OFFLINE";
