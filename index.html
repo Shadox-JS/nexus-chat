@@ -1059,6 +1059,25 @@
       .mobile-back-btn { display: grid; }
       .msg-row { max-width: 88%; }
     }
+
+    .toast-container { z-index: 10000; }
+    .tnc-backdrop { position: fixed; inset: 0; z-index: 9999; pointer-events: auto; display: none; place-items: center; padding: 14px; background: rgba(5,8,15,.94); backdrop-filter: blur(8px); overflow-y: auto; }
+    .tnc-backdrop.open { display: grid; }
+    .tnc-card { background: var(--bg-sidebar); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 480px; padding: 20px; box-shadow: var(--shadow); }
+    .tnc-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .tnc-body { max-height: 42dvh; overflow-y: auto; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; margin: 10px 0; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary); }
+    .tnc-body li { margin: 0 0 7px 16px; }
+    .tnc-check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer; }
+    .tnc-check input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--accent); }
+    .tnc-link { background: none; border: 0; color: var(--accent); font-weight: 800; text-decoration: underline; cursor: pointer; font-size: inherit; padding: 6px 2px; position: relative; z-index: 2; }
+    .tnc-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .tnc-actions button { flex: 1; min-height: 46px; border-radius: 10px; font-weight: 800; }
+    .tnc-actions button:disabled { opacity: .45; cursor: not-allowed; }
+    .skel-row { height: 44px; border-radius: 14px; margin: 10px 14px; max-width: 70%; background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%); background-size: 200% 100%; animation: skelShimmer 1.2s infinite; }
+    .skel-row:nth-child(even) { margin-left: auto; max-width: 55%; }
+    @keyframes skelShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .msg-edited { opacity: .7; font-style: italic; }
+    @media (max-width: 768px) { .icon-btn { min-width: 40px; min-height: 40px; } .btn-sm { min-height: 36px; padding: 6px 12px; } .sheet-btn { min-height: 48px; } }
   </style>
 </head>
 <body>
@@ -1090,6 +1109,7 @@
       <div class="action-sheet-preview" id="sheetMsgPreview">Message text...</div>
       <button class="sheet-btn" id="sheetReplyBtn">↩️ Reply to Message</button>
       <button class="sheet-btn" id="sheetCopyBtn">📋 Copy Text</button>
+      <button class="sheet-btn" id="sheetEditBtn" style="display:none;">✏️ Edit Message</button>
       <button class="sheet-btn" id="sheetAddFriendBtn" style="display:none;">➕ Send Private Chat Request</button>
       <button class="sheet-btn danger" id="sheetDeleteBtn" style="display:none;">🗑️ Delete Message</button>
       <button class="sheet-btn" id="sheetCancelBtn" style="justify-content:center; opacity:0.75;">Cancel</button>
@@ -1109,6 +1129,7 @@
         <div style="display:flex; gap:5px; align-items:center;">
           <button class="owner-top-btn" id="openOwnerPanelBtn">👑 Owner</button>
           <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔔</button>
+          <button class="icon-btn" id="openTncBtn" title="Terms & Conditions">📜</button>
           <button class="icon-btn" id="openSettingsBtn" title="Settings & Age">⚙️</button>
         </div>
       </div>
@@ -1235,6 +1256,8 @@
         <label>Avatar Color</label>
         <div class="avatar-picker" id="colorPicker"></div>
       </div>
+
+      <label class="tnc-check" id="authTncRow"><input type="checkbox" id="authTncCheck" /> <span>I agree to the <button type="button" class="tnc-link" id="authTncLink">Terms &amp; Conditions</button></span></label>
 
       <button class="btn-primary" id="saveProfileBtn" style="width:100%; padding:11px; font-size:14px;">
         Start Chatting ⚡
@@ -1421,6 +1444,30 @@
         <button class="btn-primary" id="applyUpdateTimerBtn" style="width:100%; padding:11px; background:#f59e0b;">
           ⏳ Save Mailbox Countdown
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMS & CONDITIONS MODAL (z-index 9999, above everything) -->
+  <div class="tnc-backdrop" id="tncModal" role="dialog" aria-modal="true" aria-labelledby="tncTitle">
+    <div class="tnc-card">
+      <h3 id="tncTitle">📜 Terms &amp; Conditions</h3>
+      <p style="font-size:12.5px; color:var(--text-secondary);">Please read and accept to use NexusChat.</p>
+      <div class="tnc-body" id="tncBody">
+        <ol>
+          <li><b>Age lobbies:</b> Your age decides your lobby (-18 Safe or 18+). Age is locked once set. Giving a false age is a rule violation.</li>
+          <li><b>Behaviour:</b> No abuse, harassment, hate, spam or sexual content. Restricted words are blocked in the -18 lobby and flagged for the Owner.</li>
+          <li><b>Moderation:</b> The Owner can warn, suspend, or remove messages and badges at any time.</li>
+          <li><b>Data we store:</b> Username, display name, age, hashed password, your messages, friend requests, and basic device info (browser, language, screen, timezone) in our Supabase database.</li>
+          <li><b>Privacy:</b> Public lobby messages are visible to every member. Do not share passwords, addresses or personal details.</li>
+          <li><b>Your account:</b> You are responsible for your password and for everything posted from your account.</li>
+          <li><b>Changes:</b> Rules may change. Continuing to use the app means you accept the latest version.</li>
+        </ol>
+      </div>
+      <label class="tnc-check"><input type="checkbox" id="tncAgreeCheck" /> <span>I have read and accept the Terms &amp; Conditions</span></label>
+      <div class="tnc-actions">
+        <button class="btn-primary" id="tncAcceptBtn" disabled>Accept &amp; Continue</button>
+        <button class="btn-danger" id="tncCloseBtn" style="display:none;">Close</button>
       </div>
     </div>
   </div>
@@ -1696,6 +1743,7 @@
       $("ageGroup").style.display = mode === "create" ? "block" : "none";
       $("passwordGroup").style.display = isEdit ? "none" : "block";
       $("inputUsername").disabled = isEdit;
+      $("authTncRow").style.display = isEdit ? "none" : "flex";
 
       if (isEdit) {
         $("authModalTitle").textContent = "Edit Profile ✏️";
@@ -1715,6 +1763,7 @@
     }
 
     async function handleAuthSubmit(selectedColor) {
+      if (state.authMode !== "edit" && !requireTnc()) return;
       const uName = $("inputUsername").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
       const dName = $("inputDisplayName").value.trim() || uName || "Player";
       const rawPass = $("inputAuthPassword").value.trim();
@@ -1949,8 +1998,13 @@
       renderMessages();
     }
 
+    function showMessageSkeleton() {
+      els.messagesArea.innerHTML = '<div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div>';
+    }
+
     async function loadRoomMessages(roomId) {
       if (!sb) return;
+      showMessageSkeleton();
       const { data, error } = await sb
         .from("messages")
         .select("*")
@@ -1989,8 +2043,10 @@
     }
 
     async function sendChatMessage() {
+      if (!requireTnc()) return;
       const rawText = els.messageInput.value.trim();
       if (!rawText || !sb || !state.user) return;
+      if (rawText.length > 1000) return showToast("Message too long (max 1000 characters).", "var(--warning)");
 
       // Age gate enforcement
       const userAge = state.user.age;
@@ -2082,6 +2138,7 @@
     }
 
     async function sendFriendRequest(targetUsername) {
+      if (!requireTnc()) return;
       const cleanTarget = targetUsername.replace(/^@/, "").trim().toLowerCase();
       if (!cleanTarget) return showToast("Enter a username first!", "var(--warning)");
       if (cleanTarget === state.user.username) return showToast("Cannot add yourself!", "var(--warning)");
@@ -2322,10 +2379,24 @@
             }
           }
         )
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "messages" },
+          (payload) => {
+            const i = state.messages.findIndex((m) => m.id === payload.new.id);
+            if (i > -1) {
+              state.messages[i] = payload.new;
+              renderMessages();
+            }
+          }
+        )
         .subscribe((status) => {
           if (status === "SUBSCRIBED") {
             els.connectionBadge.textContent = "LIVE v2.1";
             els.connectionBadge.classList.add("live");
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            els.connectionBadge.textContent = "RECONNECTING";
+            els.connectionBadge.classList.remove("live");
           }
         });
     }
@@ -2511,9 +2582,35 @@
         lbl.textContent = "Registered Members";
         els.sidebarList.appendChild(lbl);
 
-        const users = state.profilesList.filter(
-          (p) => p.username !== state.user.username && p.username.includes(q)
+        const bar = document.createElement("div");
+        bar.style.cssText = "display:flex; gap:6px; flex-wrap:wrap; padding:2px 10px 8px;";
+        [["all", "All"], ["owner", "Owner"], ["badged", "Badged"]].forEach(([key, label]) => {
+          const b = document.createElement("button");
+          b.className = (state.peopleFilter || "all") === key ? "btn-primary btn-sm" : "btn-sm";
+          b.textContent = label;
+          b.onclick = () => { state.peopleFilter = key; renderSidebar(); };
+          bar.appendChild(b);
+        });
+        const sortBtn = document.createElement("button");
+        sortBtn.className = "btn-sm";
+        sortBtn.textContent = (state.peopleSort || "new") === "az" ? "Sort: A-Z" : "Sort: Newest";
+        sortBtn.onclick = () => { state.peopleSort = (state.peopleSort || "new") === "az" ? "new" : "az"; renderSidebar(); };
+        bar.appendChild(sortBtn);
+        els.sidebarList.appendChild(bar);
+
+        let users = state.profilesList.filter(
+          (p) => p.username !== state.user.username &&
+            (p.username.includes(q) || (p.display_name || "").toLowerCase().includes(q))
         );
+        if (state.peopleFilter === "owner") users = users.filter((p) => p.role === "owner");
+        if (state.peopleFilter === "badged") users = users.filter((p) => p.badge_text && p.badge_text !== "Member");
+        if (state.peopleSort === "az") users = users.slice().sort((a, b) => a.username.localeCompare(b.username));
+        if (users.length === 0) {
+          const none = document.createElement("div");
+          none.style.cssText = "padding:14px; text-align:center; color:var(--text-muted); font-size:12px;";
+          none.textContent = "No members match your search or filter.";
+          els.sidebarList.appendChild(none);
+        }
 
         users.forEach((u) => {
           const card = document.createElement("div");
@@ -2616,6 +2713,7 @@
       $("sheetMsgPreview").textContent = `@${msg.sender}: ${msg.text}`;
       $("sheetAddFriendBtn").style.display = !isOut ? "flex" : "none";
       $("sheetDeleteBtn").style.display = (isOut || isOwner) ? "flex" : "none";
+      $("sheetEditBtn").style.display = isOut ? "flex" : "none";
       $("msgActionSheet").classList.add("open");
     }
 
@@ -2680,7 +2778,7 @@
               ${quoteHTML}
               <div class="msg-text">${displayBody}</div>
               <div class="msg-footer">
-                <span>${formatRelativeTime(msg.created_at)}</span>
+                <span>${formatRelativeTime(msg.created_at)}${msg.edited ? ' <span class="msg-edited">• edited</span>' : ""}</span>
                 ${isOut ? "<span>✓✓</span>" : ""}
               </div>
             </div>
@@ -2968,6 +3066,100 @@
       }, 30000);
     }
 
+    /* ==========================================================================
+       11. TERMS & CONDITIONS GATE + MESSAGE EDIT
+       ========================================================================== */
+    const TNC_KEY = "nexuschat_tnc_accepted_v1";
+
+    function isTncAccepted() {
+      try { return !!JSON.parse(localStorage.getItem(TNC_KEY) || "null")?.accepted; }
+      catch (e) { return false; }
+    }
+
+    function syncTncUI() {
+      const ok = isTncAccepted();
+      $("authTncCheck").checked = ok;
+      $("tncAgreeCheck").checked = ok;
+      $("tncAcceptBtn").disabled = !ok && !$("tncAgreeCheck").checked;
+      $("tncCloseBtn").style.display = ok ? "inline-flex" : "none";
+    }
+
+    function openTnc() {
+      syncTncUI();
+      $("tncModal").classList.add("open");
+    }
+
+    function closeTnc() {
+      if (!isTncAccepted()) return;
+      $("tncModal").classList.remove("open");
+    }
+
+    function requireTnc() {
+      if (isTncAccepted()) return true;
+      showToast("Please accept the Terms & Conditions first 📜", "var(--warning)");
+      openTnc();
+      return false;
+    }
+
+    function acceptTnc() {
+      if (!$("tncAgreeCheck").checked) return showToast("Tick the checkbox to accept.", "var(--warning)");
+      try {
+        localStorage.setItem(TNC_KEY, JSON.stringify({
+          accepted: true, version: "1.0", at: new Date().toISOString(), user: state.user?.username || null
+        }));
+      } catch (e) {}
+      syncTncUI();
+      $("tncModal").classList.remove("open");
+      showToast("Terms accepted ✅", "var(--success)");
+    }
+
+    function initUpgrades() {
+      $("openTncBtn").onclick = openTnc;
+      $("authTncLink").onclick = (e) => { e.preventDefault(); e.stopPropagation(); openTnc(); };
+      $("authTncCheck").onchange = (e) => {
+        if (!isTncAccepted()) { e.target.checked = false; openTnc(); }
+        else if (!e.target.checked) { e.target.checked = true; }
+      };
+      $("tncAgreeCheck").onchange = (e) => { $("tncAcceptBtn").disabled = !e.target.checked; };
+      $("tncAcceptBtn").onclick = acceptTnc;
+      $("tncCloseBtn").onclick = closeTnc;
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeTnc(); });
+      syncTncUI();
+      if (!isTncAccepted()) openTnc();
+
+      $("sheetEditBtn").onclick = async () => {
+        const m = state.selectedMsgForSheet;
+        $("msgActionSheet").classList.remove("open");
+        if (!m || !state.user || m.sender !== state.user.username || !requireTnc()) return;
+
+        const quote = m.text.startsWith("↩️ @") ? m.text.split("\n")[0] + "\n" : "";
+        const body = quote ? m.text.split("\n").slice(1).join("\n") : m.text;
+        const input = prompt("Edit your message:", body);
+        if (input === null) return;
+        const clean = input.trim();
+        if (!clean) return showToast("Message cannot be empty!", "var(--warning)");
+        if (clean.length > 1000) return showToast("Max 1000 characters.", "var(--warning)");
+        if (clean === body) return;
+        if (state.activeRoom.id === "world_u18" && containsSensitiveWord(clean)) {
+          return showToast("🚫 Restricted word blocked in -18 Lobby!", "var(--danger)");
+        }
+
+        const { data, error } = await sb.rpc("edit_chat_message", {
+          p_msg_id: String(m.id),
+          p_username: state.user.username,
+          p_pass_hash: state.user.passHash || "",
+          p_text: quote + clean
+        });
+        if (error || data !== "OK") {
+          return showToast("Edit failed: " + (data || error?.message), "var(--danger)");
+        }
+        m.text = quote + clean;
+        m.edited = true;
+        renderMessages();
+        showToast("Message edited ✏️", "var(--success)");
+      };
+    }
+
     async function bootApp() {
       const savedTheme = localStorage.getItem("nexuschat_theme");
       if (savedTheme) {
@@ -2985,6 +3177,7 @@
       }
 
       setupEventListeners();
+      initUpgrades();
 
       // Migrate v1 user session seamlessly if present
       const savedV2 = localStorage.getItem("nexuschat_v2_user");
