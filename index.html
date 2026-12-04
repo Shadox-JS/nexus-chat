@@ -1962,6 +1962,32 @@
       renderMessages();
     }
 
+    // Silent background sync every 2.5s (only re-renders if messages changed)
+    async function syncActiveRoomSilently() {
+      if (!sb || !state.user || !state.activeRoom?.id) return;
+      const roomId = state.activeRoom.id;
+      const { data, error } = await sb
+        .from("messages")
+        .select("*")
+        .eq("room_id", roomId)
+        .order("created_at", { ascending: true })
+        .limit(200);
+
+      if (error || !data || state.activeRoom.id !== roomId) return;
+
+      const oldLastId = state.messages.length ? state.messages[state.messages.length - 1].id : null;
+      const newLastId = data.length ? data[data.length - 1].id : null;
+
+      if (data.length !== state.messages.length || oldLastId !== newLastId) {
+        const hadNewIncoming =
+          data.length > state.messages.length &&
+          data[data.length - 1].sender !== state.user.username;
+        state.messages = data;
+        renderMessages();
+        if (hadNewIncoming) playPopSound(false);
+      }
+    }
+
     async function sendChatMessage() {
       const rawText = els.messageInput.value.trim();
       if (!rawText || !sb || !state.user) return;
@@ -2018,9 +2044,23 @@
       clearReply();
       playPopSound(true);
 
-      const { error } = await sb.from("messages").insert([payload]);
+      // Insert + return saved row immediately so UI renders without waiting for WebSocket
+      const { data, error } = await sb
+        .from("messages")
+        .insert([payload])
+        .select()
+        .single();
+
       if (error) {
         showToast("Message blocked (check suspension or connection).", "var(--danger)");
+        return;
+      }
+
+      if (data && data.room_id === state.activeRoom.id) {
+        if (!state.messages.some((m) => m.id === data.id)) {
+          state.messages.push(data);
+          renderMessages();
+        }
       }
     }
 
@@ -2238,8 +2278,8 @@
               if (!state.messages.some((m) => m.id === msg.id)) {
                 state.messages.push(msg);
                 renderMessages();
+                if (msg.sender !== state.user.username) playPopSound(false);
               }
-              if (msg.sender !== state.user.username) playPopSound(false);
             } else if (msg.room_id.includes(state.user.username)) {
               playPopSound(false);
               showToast(`New DM from @${msg.sender}`);
@@ -2282,7 +2322,12 @@
             }
           }
         )
-        .subscribe();
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            els.connectionBadge.textContent = "LIVE v2.1";
+            els.connectionBadge.classList.add("live");
+          }
+        });
     }
 
     /* ==========================================================================
@@ -2910,6 +2955,12 @@
 
       // Live 1-second tick for Mailbox Update Countdown
       setInterval(updateMailboxCountdownClock, 1000);
+
+      // Silent 2.5-second live room sync backup for mobile WebSockets
+      setInterval(syncActiveRoomSilently, 2500);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) syncActiveRoomSilently();
+      });
 
       // Refresh relative timestamps every 30 seconds
       setInterval(() => {
