@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NexusChat — Real-Time World & Private Messenger</title>
+  <title>NexusChat v2.0 — Real-Time World & Private Messenger</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root, [data-theme="midnight"] {
       --bg-app: #0b0e14;
       --bg-sidebar: #111622;
       --bg-chat: #0d111a;
-      --bg-header: rgba(17, 22, 34, 0.92);
+      --bg-header: rgba(17, 22, 34, 0.94);
       --bg-card: #182032;
       --bg-card-hover: #202b42;
       --bg-input: #161d2d;
@@ -26,7 +26,7 @@
       --danger: #ef4444;
       --warning: #f59e0b;
       --border: rgba(148, 163, 184, 0.12);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
@@ -36,7 +36,7 @@
       --bg-app: #07070c;
       --bg-sidebar: #0d0d16;
       --bg-chat: #090910;
-      --bg-header: rgba(13, 13, 22, 0.94);
+      --bg-header: rgba(13, 13, 22, 0.95);
       --bg-card: #141424;
       --bg-card-hover: #1d1d33;
       --bg-input: #121220;
@@ -55,7 +55,7 @@
       --bg-app: #091210;
       --bg-sidebar: #0f1c19;
       --bg-chat: #0b1613;
-      --bg-header: rgba(15, 28, 25, 0.94);
+      --bg-header: rgba(15, 28, 25, 0.95);
       --bg-card: #152622;
       --bg-card-hover: #1c332d;
       --bg-input: #13221e;
@@ -74,7 +74,7 @@
       --bg-app: #f1f5f9;
       --bg-sidebar: #ffffff;
       --bg-chat: #f8fafc;
-      --bg-header: rgba(255, 255, 255, 0.94);
+      --bg-header: rgba(255, 255, 255, 0.95);
       --bg-card: #f1f5f9;
       --bg-card-hover: #e2e8f0;
       --bg-input: #f1f5f9;
@@ -108,7 +108,7 @@
       line-height: 1.45;
     }
 
-    button, input, textarea {
+    button, input, textarea, select {
       font-family: inherit;
       color: inherit;
       border: none;
@@ -118,7 +118,7 @@
 
     button { cursor: pointer; }
 
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
 
@@ -130,9 +130,10 @@
       overflow: hidden;
     }
 
+    /* SIDEBAR */
     .sidebar {
-      width: 340px;
-      min-width: 340px;
+      width: 345px;
+      min-width: 345px;
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
       display: flex;
@@ -143,42 +144,40 @@
     }
 
     .sidebar-top {
-      padding: 16px;
+      padding: 14px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 17px;
       letter-spacing: -0.3px;
     }
 
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       background: var(--msg-out);
       display: grid;
       place-items: center;
       color: #fff;
-      font-size: 17px;
-      box-shadow: 0 4px 12px var(--accent-soft);
+      font-size: 16px;
     }
 
     .mode-pill {
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 9.5px;
+      font-weight: 800;
       text-transform: uppercase;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 99px;
-      letter-spacing: 0.5px;
       background: var(--accent-soft);
       color: var(--accent);
       border: 1px solid var(--border);
@@ -190,9 +189,9 @@
     }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
       display: grid;
       place-items: center;
       background: var(--bg-card);
@@ -200,15 +199,27 @@
       transition: 0.15s ease;
       position: relative;
       flex-shrink: 0;
+      font-size: 15px;
     }
 
-    .icon-btn:hover {
-      background: var(--bg-card-hover);
-      color: var(--text-primary);
+    .icon-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+
+    .owner-top-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 0 10px;
+      height: 34px;
+      border-radius: 9px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
     }
 
     .my-profile-strip {
-      margin: 12px 14px 6px;
+      margin: 10px 14px 6px;
       padding: 10px 12px;
       background: var(--bg-card);
       border-radius: var(--radius-md);
@@ -220,32 +231,27 @@
     }
 
     .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 17px;
+      font-size: 16px;
       color: #fff;
       flex-shrink: 0;
       position: relative;
       user-select: none;
     }
 
-    .avatar.sm {
-      width: 34px;
-      height: 34px;
-      font-size: 14px;
-      border-radius: 10px;
-    }
+    .avatar.sm { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; }
 
     .status-dot {
       position: absolute;
       bottom: -2px;
       right: -2px;
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: var(--success);
       border: 2px solid var(--bg-sidebar);
@@ -253,38 +259,65 @@
 
     .profile-meta { flex: 1; min-width: 0; }
 
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .profile-name {
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .profile-handle {
-      font-size: 12px;
-      color: var(--accent);
+      font-size: 11.5px;
+      color: var(--text-secondary);
       font-weight: 600;
     }
 
+    /* ROLE / CUSTOM BADGE */
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: #fff;
+      background: #6366f1;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .user-badge.owner-glow {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+    }
+
+    /* 4 NAV TABS */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 8px 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px 14px;
     }
 
     .nav-tab {
-      padding: 8px 6px;
+      padding: 7px 4px;
       border-radius: var(--radius-sm);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-secondary);
-      background: transparent;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       transition: 0.15s;
     }
 
@@ -296,18 +329,18 @@
     .badge-count {
       background: var(--danger);
       color: #fff;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 99px;
-      min-width: 18px;
+      min-width: 16px;
       text-align: center;
     }
 
     .sidebar-search {
-      padding: 6px 14px 10px;
+      padding: 6px 14px 8px;
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .search-input-wrap {
@@ -318,12 +351,12 @@
       padding: 0 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .search-input-wrap input {
       width: 100%;
-      padding: 9px 0;
+      padding: 8px 0;
       font-size: 13px;
     }
 
@@ -331,20 +364,21 @@
       background: var(--accent);
       color: #fff;
       font-weight: 700;
-      font-size: 13px;
-      padding: 8px 14px;
+      font-size: 12.5px;
+      padding: 8px 12px;
       border-radius: var(--radius-sm);
       transition: 0.15s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; font-weight: 700; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; font-weight: 700; }
     .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
+    .btn-warning { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
 
     .sidebar-list {
       flex: 1;
@@ -356,8 +390,8 @@
     }
 
     .section-label {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: var(--text-muted);
@@ -367,8 +401,8 @@
     .chat-item {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 10px;
+      gap: 10px;
+      padding: 9px 10px;
       border-radius: var(--radius-md);
       cursor: pointer;
       transition: 0.15s;
@@ -377,6 +411,7 @@
 
     .chat-item:hover { background: var(--bg-card); }
     .chat-item.active { background: var(--accent-soft); border-color: var(--border); }
+    .chat-item.locked { opacity: 0.55; }
     .chat-item-body { flex: 1; min-width: 0; }
 
     .chat-item-top {
@@ -388,16 +423,16 @@
 
     .chat-item-title {
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .chat-item-time { font-size: 11px; color: var(--text-muted); }
+    .chat-item-time { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
 
     .chat-item-sub {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -408,16 +443,28 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 11px;
+      padding: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 8px;
+      margin-bottom: 5px;
     }
 
-    .request-actions { display: flex; gap: 6px; }
+    .mail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
 
+    .mail-card.warning { border-left-color: var(--danger); }
+    .mail-card.unread { background: var(--bg-card-hover); }
+
+    /* MAIN CHAT AREA */
     .chat-main {
       flex: 1;
       display: flex;
@@ -429,45 +476,55 @@
     }
 
     .chat-header {
-      height: 66px;
-      padding: 0 16px;
+      height: 60px;
+      padding: 0 12px;
       background: var(--bg-header);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       z-index: 10;
     }
 
     .chat-header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
+      flex: 1;
     }
 
     .mobile-back-btn { display: none; }
 
+    .chat-header-info { min-width: 0; flex: 1; }
+
     .chat-header-info h2 {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .chat-header-info p { font-size: 12px; color: var(--text-secondary); }
-    .chat-header-actions { display: flex; align-items: center; gap: 8px; }
+    .chat-header-info p {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .inchat-search-bar {
       background: var(--bg-sidebar);
-      padding: 8px 16px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--border);
       display: none;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .inchat-search-bar.open { display: flex; }
@@ -475,7 +532,7 @@
     .inchat-search-bar input {
       flex: 1;
       background: var(--bg-input);
-      padding: 7px 12px;
+      padding: 7px 10px;
       border-radius: 8px;
       font-size: 13px;
       border: 1px solid var(--border);
@@ -484,10 +541,10 @@
     .messages-area {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 16px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 3px;
       scroll-behavior: smooth;
     }
 
@@ -496,29 +553,29 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      font-size: 12px;
-      padding: 6px 14px;
+      font-size: 11.5px;
+      padding: 6px 12px;
       border-radius: 99px;
       text-align: center;
-      max-width: 85%;
-      margin: 6px 0;
+      max-width: 90%;
+      margin: 4px 0 10px;
     }
 
+    /* CLEAN GROUPED MESSAGE ROWS */
     .msg-row {
       display: flex;
-      gap: 9px;
-      max-width: 78%;
-      animation: msgPop 0.18s ease-out;
+      gap: 8px;
+      max-width: 84%;
+      margin-top: 10px;
       position: relative;
+      user-select: none;
     }
 
-    @keyframes msgPop {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
+    .msg-row.grouped { margin-top: 2px; }
     .msg-row.outgoing { align-self: flex-end; flex-direction: row-reverse; }
     .msg-row.incoming { align-self: flex-start; }
+
+    .avatar-spacer { width: 30px; flex-shrink: 0; }
 
     .msg-bubble-wrap { display: flex; flex-direction: column; min-width: 0; }
     .msg-row.outgoing .msg-bubble-wrap { align-items: flex-end; }
@@ -526,30 +583,32 @@
     .msg-sender-line {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       margin-bottom: 3px;
-      padding: 0 4px;
+      padding: 0 2px;
     }
 
     .msg-sender-name {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--accent);
       cursor: pointer;
     }
 
-    .msg-sender-name:hover { text-decoration: underline; }
+    .msg-row.outgoing .msg-sender-name { color: var(--text-secondary); }
 
     .msg-bubble {
-      padding: 10px 14px;
-      border-radius: 16px;
+      padding: 8px 12px;
+      border-radius: 15px;
       background: var(--msg-in);
       border: 1px solid var(--border);
       word-wrap: break-word;
       overflow-wrap: break-word;
-      position: relative;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
+
+    .msg-bubble:active { transform: scale(0.98); }
 
     .msg-row.outgoing .msg-bubble {
       background: var(--msg-out);
@@ -563,11 +622,11 @@
     .quoted-box {
       background: rgba(0, 0, 0, 0.22);
       border-left: 3px solid #fff;
-      padding: 5px 9px;
+      padding: 4px 8px;
       border-radius: 6px;
-      margin-bottom: 6px;
-      font-size: 12px;
-      opacity: 0.9;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      opacity: 0.92;
     }
 
     .msg-row.incoming .quoted-box {
@@ -575,145 +634,171 @@
       border-left-color: var(--accent);
     }
 
-    .msg-text { font-size: 14.5px; white-space: pre-wrap; }
+    .msg-text { font-size: 14px; white-space: pre-wrap; }
 
     .msg-footer {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 6px;
-      margin-top: 4px;
-      font-size: 10.5px;
-      opacity: 0.75;
+      gap: 5px;
+      margin-top: 3px;
+      font-size: 10px;
+      opacity: 0.72;
     }
 
-    .msg-actions {
-      display: flex;
-      gap: 4px;
-      opacity: 0;
-      transition: 0.15s;
-      align-self: center;
+    /* LONG PRESS / CONTEXT ACTION SHEET */
+    .action-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 150;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
     }
 
-    .msg-row:hover .msg-actions { opacity: 1; }
+    .action-sheet-backdrop.open { display: flex; }
 
-    .msg-act-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--bg-card);
+    .action-sheet {
+      background: var(--bg-sidebar);
       border: 1px solid var(--border);
-      font-size: 12px;
-      display: grid;
-      place-items: center;
-      color: var(--text-secondary);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.16s ease-out;
     }
 
-    .msg-act-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
 
+    .action-sheet-preview {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      background: var(--bg-card);
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .sheet-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sheet-btn:hover { background: var(--bg-card-hover); }
+    .sheet-btn.danger { color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+
+    /* REPLY BAR & COMPOSER */
     .reply-preview-bar {
       background: var(--bg-sidebar);
       border-top: 1px solid var(--border);
-      padding: 8px 16px;
+      padding: 7px 12px;
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .reply-preview-bar.active { display: flex; }
 
     .reply-preview-text {
       border-left: 3px solid var(--accent);
-      padding-left: 10px;
-      font-size: 12.5px;
+      padding-left: 8px;
+      font-size: 12px;
       min-width: 0;
     }
 
-    .reply-preview-text strong { color: var(--accent); display: block; font-size: 11.5px; }
-
-    .reply-preview-text span {
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: block;
-    }
+    .reply-preview-text strong { color: var(--accent); display: block; font-size: 11px; }
+    .reply-preview-text span { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
     .emoji-popover {
       position: absolute;
-      bottom: 76px;
-      left: 16px;
+      bottom: 68px;
+      left: 12px;
       background: var(--bg-sidebar);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 10px;
+      padding: 8px;
       display: none;
       grid-template-columns: repeat(8, 1fr);
-      gap: 6px;
+      gap: 4px;
       box-shadow: var(--shadow);
       z-index: 30;
-      max-width: 310px;
+      max-width: 300px;
     }
 
     .emoji-popover.open { display: grid; }
-    .emoji-btn { font-size: 20px; padding: 4px; border-radius: 6px; transition: 0.1s; }
-    .emoji-btn:hover { background: var(--bg-card-hover); transform: scale(1.15); }
+    .emoji-btn { font-size: 19px; padding: 4px; border-radius: 6px; }
 
     .composer {
-      padding: 12px 16px;
+      padding: 10px 12px;
       background: var(--bg-sidebar);
       border-top: 1px solid var(--border);
       display: flex;
       align-items: flex-end;
-      gap: 10px;
+      gap: 8px;
     }
 
     .composer-box {
       flex: 1;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 6px 14px;
+      border-radius: 20px;
+      padding: 5px 14px;
       display: flex;
       align-items: center;
-      gap: 8px;
     }
 
     .composer-box textarea {
       flex: 1;
       resize: none;
-      max-height: 110px;
-      min-height: 24px;
-      padding: 6px 0;
-      font-size: 14.5px;
+      max-height: 100px;
+      min-height: 22px;
+      padding: 5px 0;
+      font-size: 14px;
       line-height: 1.4;
     }
 
     .send-btn {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: var(--msg-out);
       color: #fff;
       display: grid;
       place-items: center;
-      font-size: 18px;
+      font-size: 16px;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px var(--accent-soft);
-      transition: transform 0.15s;
     }
 
-    .send-btn:active { transform: scale(0.92); }
-
+    /* MODALS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 15, 0.82);
+      background: rgba(5, 8, 15, 0.85);
       backdrop-filter: blur(8px);
       display: none;
       place-items: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 100;
       overflow-y: auto;
     }
@@ -725,14 +810,15 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 430px;
-      padding: 24px;
+      max-width: 440px;
+      padding: 20px;
       box-shadow: var(--shadow);
-      animation: msgPop 0.2s ease-out;
+      max-height: 90dvh;
+      overflow-y: auto;
     }
 
-    .modal-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .modal-card p { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 16px; }
+    .modal-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .modal-card p { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; }
 
     .auth-switch {
       display: grid;
@@ -741,31 +827,28 @@
       background: var(--bg-input);
       padding: 4px;
       border-radius: var(--radius-sm);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border: 1px solid var(--border);
     }
 
     .auth-tab {
-      padding: 8px;
-      font-size: 13px;
+      padding: 7px;
+      font-size: 12.5px;
       font-weight: 700;
       border-radius: 6px;
       color: var(--text-secondary);
     }
 
-    .auth-tab.active {
-      background: var(--accent);
-      color: #fff;
-    }
+    .auth-tab.active { background: var(--accent); color: #fff; }
 
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
 
     .form-group label {
       display: block;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       color: var(--text-secondary);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
@@ -775,32 +858,37 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 11px 12px;
-      font-size: 14px;
+      padding: 10px 12px;
+      font-size: 13.5px;
     }
 
     .form-control:focus { border-color: var(--accent); }
 
-    .avatar-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    select.form-control option {
+      background: #111622;
+      color: #f1f5f9;
+    }
+
+    .avatar-picker { display: flex; gap: 7px; flex-wrap: wrap; }
 
     .color-swatch {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       cursor: pointer;
-      border: 3px solid transparent;
+      border: 2.5px solid transparent;
     }
 
     .color-swatch.selected { border-color: #fff; transform: scale(1.1); }
 
-    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
 
     .theme-option {
-      padding: 10px;
+      padding: 9px;
       border-radius: var(--radius-sm);
       background: var(--bg-card);
       border: 1px solid var(--border);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-align: left;
     }
@@ -811,21 +899,96 @@
       color: var(--accent);
     }
 
-    .privacy-note {
+    /* OWNER PANEL TABS */
+    .owner-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 9px;
+      margin-bottom: 14px;
+    }
+
+    .owner-tab-btn {
+      padding: 7px 4px;
       font-size: 11px;
-      color: var(--text-muted);
+      font-weight: 800;
+      border-radius: 6px;
+      color: var(--text-secondary);
+    }
+
+    .owner-tab-btn.active {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .mod-log-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--danger);
+      border-radius: 8px;
+      padding: 9px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+
+    /* SUSPENSION LOCK SCREEN */
+    .suspend-screen {
+      position: fixed;
+      inset: 0;
+      background: #07090f;
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
       text-align: center;
-      margin-top: 10px;
+    }
+
+    .suspend-screen.active { display: flex; }
+
+    .suspend-card {
+      background: #111622;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 20px;
+      max-width: 400px;
+      width: 100%;
+      padding: 26px 20px;
+      box-shadow: 0 20px 50px rgba(239, 68, 68, 0.15);
+    }
+
+    .suspend-timer {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+      padding: 12px;
+      border-radius: 12px;
+      margin: 14px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .suspend-reason-box {
+      background: #182032;
+      border-left: 4px solid var(--warning);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 13px;
+      margin-bottom: 18px;
+      color: #f1f5f9;
     }
 
     .toast-container {
       position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 200;
+      top: 14px;
+      right: 14px;
+      z-index: 250;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       pointer-events: none;
     }
 
@@ -834,12 +997,11 @@
       color: var(--text-primary);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
-      padding: 11px 16px;
+      padding: 10px 14px;
       border-radius: var(--radius-sm);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       box-shadow: var(--shadow);
-      animation: msgPop 0.2s ease-out;
     }
 
     @media (max-width: 768px) {
@@ -854,13 +1016,43 @@
       .app-shell.mobile-chat-open .sidebar { transform: translateX(-100%); }
       .mobile-back-btn { display: grid; }
       .msg-row { max-width: 88%; }
-      .msg-actions { opacity: 1; }
     }
   </style>
 </head>
 <body>
 
   <div class="toast-container" id="toastContainer"></div>
+
+  <!-- SUSPENSION LOCK SCREEN -->
+  <div class="suspend-screen" id="suspendScreen">
+    <div class="suspend-card">
+      <div style="font-size:44px; margin-bottom:8px;">🚫</div>
+      <h2 style="color:#ef4444; font-size:21px; font-weight:900;">Account Suspended</h2>
+      <p style="color:#94a3b8; font-size:13px; margin-top:4px;">
+        Your account <strong id="suspendUserLabel" style="color:#fff;">@user</strong> has been temporarily suspended by the Owner.
+      </p>
+      <div class="suspend-timer" id="suspendCountdown">00d 00h 00m 00s</div>
+      <div class="suspend-reason-box">
+        <div style="font-size:10.5px; text-transform:uppercase; color:#f59e0b; font-weight:800; margin-bottom:4px;">Reason from Owner:</div>
+        <div id="suspendReasonText">Violation of community rules.</div>
+      </div>
+      <button class="btn-danger" id="suspendLogoutBtn" style="width:100%; padding:12px; border-radius:10px; font-weight:800; font-size:14px;">
+        🚪 Log Out
+      </button>
+    </div>
+  </div>
+
+  <!-- LONG PRESS MESSAGE ACTION SHEET -->
+  <div class="action-sheet-backdrop" id="msgActionSheet">
+    <div class="action-sheet">
+      <div class="action-sheet-preview" id="sheetMsgPreview">Message text...</div>
+      <button class="sheet-btn" id="sheetReplyBtn">↩️ Reply to Message</button>
+      <button class="sheet-btn" id="sheetCopyBtn">📋 Copy Text</button>
+      <button class="sheet-btn" id="sheetAddFriendBtn" style="display:none;">➕ Send Private Chat Request</button>
+      <button class="sheet-btn danger" id="sheetDeleteBtn" style="display:none;">🗑️ Delete Message</button>
+      <button class="sheet-btn" id="sheetCancelBtn" style="justify-content:center; opacity:0.75;">Cancel</button>
+    </div>
+  </div>
 
   <div class="app-shell" id="appShell">
     
@@ -872,9 +1064,10 @@
           <span>NexusChat</span>
           <span class="mode-pill" id="connectionBadge">CONNECTING</span>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button class="owner-top-btn" id="openOwnerPanelBtn">👑 Owner</button>
           <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔔</button>
-          <button class="icon-btn" id="openSettingsBtn" title="Settings & Security">⚙️</button>
+          <button class="icon-btn" id="openSettingsBtn" title="Settings & Age">⚙️</button>
         </div>
       </div>
 
@@ -885,19 +1078,26 @@
           <span class="status-dot"></span>
         </div>
         <div class="profile-meta">
-          <div class="profile-name" id="myDisplayName">Guest User</div>
+          <div class="profile-name-row">
+            <span class="profile-name" id="myDisplayName">Guest</span>
+            <span class="user-badge" id="myRoleBadge">Member</span>
+          </div>
           <div class="profile-handle" id="myUsernameHandle">@guest</div>
         </div>
         <button class="btn-primary btn-sm" id="editProfileBtn">Edit</button>
       </div>
 
-      <!-- NAVIGATION TABS -->
+      <!-- 4 NAVIGATION TABS -->
       <div class="nav-tabs">
         <button class="nav-tab active" data-tab="chats">💬 Chats</button>
         <button class="nav-tab" data-tab="people">🔍 Find</button>
         <button class="nav-tab" data-tab="requests">
-          📩 Requests
+          📩 Req
           <span class="badge-count" id="reqBadge" style="display:none;">0</span>
+        </button>
+        <button class="nav-tab" data-tab="mailbox">
+          📬 Mail
+          <span class="badge-count" id="mailBadge" style="display:none;">0</span>
         </button>
       </div>
 
@@ -905,9 +1105,9 @@
       <div class="sidebar-search">
         <div class="search-input-wrap">
           <span>🔎</span>
-          <input type="text" id="sidebarSearchInput" placeholder="Search @username or rooms..." />
+          <input type="text" id="sidebarSearchInput" placeholder="Search @username..." />
         </div>
-        <button class="btn-primary" id="quickSendReqBtn" title="Send Chat Request">+ Add</button>
+        <button class="btn-primary" id="quickSendReqBtn">+ Add</button>
       </div>
 
       <!-- DYNAMIC LIST CONTAINER -->
@@ -918,21 +1118,21 @@
     <main class="chat-main">
       <header class="chat-header">
         <div class="chat-header-left">
-          <button class="icon-btn mobile-back-btn" id="mobileBackBtn" title="Back to Chats">←</button>
-          <div class="avatar" id="activeRoomAvatar" style="background:#4f46e5;">🌍</div>
+          <button class="icon-btn mobile-back-btn" id="mobileBackBtn">←</button>
+          <div class="avatar" id="activeRoomAvatar" style="background:#10b981;">🛡️</div>
           <div class="chat-header-info">
-            <h2 id="activeRoomTitle">World Global Lobby</h2>
-            <p id="activeRoomSubtitle">Public room • Anyone online can chat here</p>
+            <h2 id="activeRoomTitle">-18 Safe Lobby</h2>
+            <p id="activeRoomSubtitle">Under-18 room • Clean chat enforced</p>
           </div>
         </div>
         <div class="chat-header-actions">
-          <button class="icon-btn" id="toggleSearchBtn" title="Search in Chat">🔍</button>
-          <button class="icon-btn" id="exportChatBtn" title="Download Chat (.txt)">📥</button>
+          <button class="icon-btn" id="toggleSearchBtn" title="Search Messages">🔍</button>
+          <button class="icon-btn" id="exportChatBtn" title="Export Chat">📥</button>
         </div>
       </header>
 
       <div class="inchat-search-bar" id="inchatSearchBar">
-        <input type="text" id="inchatSearchInput" placeholder="Type keyword to filter messages..." />
+        <input type="text" id="inchatSearchInput" placeholder="Filter messages..." />
         <button class="btn-sm btn-danger" id="closeSearchBtn">Close</button>
       </div>
 
@@ -943,17 +1143,17 @@
           <strong id="replyToUser">Replying to @user</strong>
           <span id="replyToSnippet">Message snippet...</span>
         </div>
-        <button class="icon-btn" id="cancelReplyBtn" style="width:28px;height:28px;">✕</button>
+        <button class="icon-btn" id="cancelReplyBtn" style="width:26px;height:26px;">✕</button>
       </div>
 
       <div class="emoji-popover" id="emojiPopover"></div>
 
       <footer class="composer">
-        <button class="icon-btn" id="emojiToggleBtn" title="Emojis">😊</button>
+        <button class="icon-btn" id="emojiToggleBtn">😊</button>
         <div class="composer-box">
-          <textarea id="messageInput" rows="1" placeholder="Type a message... (Enter to send)"></textarea>
+          <textarea id="messageInput" rows="1" placeholder="Message..."></textarea>
         </div>
-        <button class="send-btn" id="sendBtn" title="Send Message">➤</button>
+        <button class="send-btn" id="sendBtn">➤</button>
       </footer>
     </main>
   </div>
@@ -961,8 +1161,8 @@
   <!-- AUTH / PROFILE MODAL -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-card">
-      <h3 id="authModalTitle">Set Up Your Profile 🚀</h3>
-      <p id="authModalDesc">Claim a unique username or log in to an existing password-protected account.</p>
+      <h3 id="authModalTitle">Create Your Profile 🚀</h3>
+      <p id="authModalDesc">Enter your details and age to unlock the right chat lobby.</p>
 
       <div class="auth-switch" id="authSwitchTabs">
         <button class="auth-tab active" id="tabCreateAccount">Create New</button>
@@ -976,12 +1176,17 @@
 
       <div class="form-group">
         <label>Username (lowercase, no spaces)</label>
-        <input type="text" class="form-control" id="inputUsername" placeholder="e.g. zyro_exe" maxlength="20" />
+        <input type="text" class="form-control" id="inputUsername" placeholder="e.g. ryzox" maxlength="20" />
       </div>
 
-      <div class="form-group">
+      <div class="form-group" id="ageGroup">
+        <label>Your Age (Required — unlocks -18 or 18+ room)</label>
+        <input type="number" class="form-control" id="inputUserAge" placeholder="e.g. 13" min="5" max="120" />
+      </div>
+
+      <div class="form-group" id="passwordGroup">
         <label id="authPasswordLabel">Password (Optional — protects your username)</label>
-        <input type="password" class="form-control" id="inputAuthPassword" placeholder="Leave blank or enter password..." maxlength="40" />
+        <input type="password" class="form-control" id="inputAuthPassword" placeholder="Enter password..." maxlength="40" />
       </div>
 
       <div class="form-group" id="avatarColorGroup">
@@ -989,53 +1194,169 @@
         <div class="avatar-picker" id="colorPicker"></div>
       </div>
 
-      <button class="btn-primary" id="saveProfileBtn" style="width:100%; padding:12px; font-size:15px;">
+      <button class="btn-primary" id="saveProfileBtn" style="width:100%; padding:11px; font-size:14px;">
         Start Chatting ⚡
       </button>
-      <div class="privacy-note">Basic device & browser info is logged for app analytics.</div>
     </div>
   </div>
 
-  <!-- SETTINGS, SECURITY & THEME MODAL -->
+  <!-- SETTINGS, ONE-TIME AGE & SECURITY MODAL -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0;">Settings & Security</h3>
         <button class="icon-btn" id="closeSettingsBtn">✕</button>
       </div>
-      <p>Customize your theme, secure your account with a password, or log out.</p>
+      <p>Manage your one-time age verification, account password, and theme.</p>
 
+      <!-- ONE-TIME AGE LOCK SECTION -->
+      <div class="form-group" id="legacyAgeSection">
+        <label>Age Verification (One-Time Setup)</label>
+        <div style="display:flex; gap:8px;" id="legacyAgeInputRow">
+          <input type="number" class="form-control" id="settingsAgeInput" placeholder="Enter your age..." min="5" max="120" />
+          <button class="btn-primary" id="saveOneTimeAgeBtn" style="white-space:nowrap;">Lock Age</button>
+        </div>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px;" id="ageLockStatusText">
+          Once saved, your age is permanently locked and cannot be changed.
+        </div>
+      </div>
+
+      <!-- PASSWORD SECTION -->
       <div class="form-group">
         <label>Account Password Protection</label>
         <div style="display:flex; gap:8px;">
           <input type="password" class="form-control" id="settingsNewPassword" placeholder="Enter new password..." maxlength="40" />
           <button class="btn-primary" id="savePasswordBtn" style="white-space:nowrap;">Save</button>
         </div>
-        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px;" id="passwordStatusText">
-          Add a password so you can log back in after logging out.
-        </div>
+        <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px;" id="passwordStatusText"></div>
       </div>
 
+      <!-- THEME SECTION -->
       <div class="form-group">
-        <label>Select Theme</label>
+        <label>App Theme</label>
         <div class="theme-grid" id="themeGrid">
-          <button class="theme-option active" data-set-theme="midnight">🌌 Midnight Dark</button>
-          <button class="theme-option" data-set-theme="cyber">🟣 Cyber Neon</button>
-          <button class="theme-option" data-set-theme="emerald">🌲 Emerald Dark</button>
-          <button class="theme-option" data-set-theme="light">☀️ Clean Light</button>
+          <button class="theme-option active" data-set-theme="midnight">🌌 Midnight</button>
+          <button class="theme-option" data-set-theme="cyber">🟣 Cyber</button>
+          <button class="theme-option" data-set-theme="emerald">🌲 Emerald</button>
+          <button class="theme-option" data-set-theme="light">☀️ Light</button>
         </div>
       </div>
 
-      <div class="form-group">
-        <label>Backend Status</label>
-        <div style="background:var(--bg-card); padding:10px; border-radius:8px; font-size:12.5px; color:var(--text-secondary);" id="backendInfoBox">
-          Checking connection...
-        </div>
-      </div>
-
-      <button class="btn-danger" id="logoutBtn" style="width:100%; padding:11px; border-radius:8px; font-weight:700;">
+      <button class="btn-danger" id="logoutBtn" style="width:100%; padding:11px; border-radius:8px; font-weight:800;">
         🚪 Log Out
       </button>
+    </div>
+  </div>
+
+  <!-- OWNER CONTROL PANEL MODAL (ONLY FOR @ryzox / role === 'owner') -->
+  <div class="modal-backdrop" id="ownerModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:#f59e0b;">👑 Owner Control Panel</h3>
+        <button class="icon-btn" id="closeOwnerBtn">✕</button>
+      </div>
+      <p>Server-verified admin controls for badges, suspensions, warnings, and word logs.</p>
+
+      <div class="owner-tabs">
+        <button class="owner-tab-btn active" data-otab="badges">🏷️ Badges</button>
+        <button class="owner-tab-btn" data-otab="suspend">🚫 Suspend</button>
+        <button class="owner-tab-btn" data-otab="warn">⚠️ Warn</button>
+        <button class="owner-tab-btn" data-otab="logs">📜 Logs</button>
+      </div>
+
+      <!-- TAB 1: CUSTOM BADGES -->
+      <div id="ownerTabBadges">
+        <div class="form-group">
+          <label>Target Username</label>
+          <input type="text" class="form-control" id="ownerBadgeUser" placeholder="e.g. brooksch123" />
+        </div>
+        <div class="form-group">
+          <label>Custom Badge Name (Default: Member)</label>
+          <input type="text" class="form-control" id="ownerBadgeText" placeholder="e.g. VIP, Tester, OG, Legend" maxlength="16" />
+        </div>
+        <div class="form-group">
+          <label>Badge Color</label>
+          <select class="form-control" id="ownerBadgeColor">
+            <option value="#6366f1">Indigo (Default)</option>
+            <option value="#ec4899">Neon Pink</option>
+            <option value="#10b981">Emerald Green</option>
+            <option value="#f59e0b">Royal Gold</option>
+            <option value="#ef4444">Crimson Red</option>
+            <option value="#3b82f6">Electric Blue</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" id="applyBadgeBtn" style="flex:1; padding:10px;">Assign Badge</button>
+          <button class="btn-danger" id="resetBadgeBtn" style="padding:10px;">Reset to Member</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: SUSPEND USER -->
+      <div id="ownerTabSuspend" style="display:none;">
+        <div class="form-group">
+          <label>Target Username to Suspend</label>
+          <input type="text" class="form-control" id="ownerSuspendUser" placeholder="e.g. spammer123" />
+        </div>
+        <div class="form-group">
+          <label>Suspension Duration</label>
+          <select class="form-control" id="ownerSuspendHours">
+            <option value="2">2 Hours</option>
+            <option value="24">1 Day (24 Hours)</option>
+            <option value="48" selected>2 Days (48 Hours)</option>
+            <option value="168">7 Days (1 Week)</option>
+            <option value="720">30 Days</option>
+            <option value="0">✅ Unsuspend / Lift Ban Now</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pre-Made Reason</label>
+          <select class="form-control" id="ownerSuspendPreset">
+            <option value="Using abusive or restricted language in chat.">Abusive / Restricted Language</option>
+            <option value="Spamming messages in Global Lobby.">Spamming in Lobby</option>
+            <option value="Harassing or disrespecting other members.">Harassment / Disrespect</option>
+            <option value="Attempting to bypass rules or exploit the app.">Rule Bypass / Tampering</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Or Custom Reason (Overrides pre-made if typed)</label>
+          <input type="text" class="form-control" id="ownerSuspendCustom" placeholder="Type custom suspension reason..." />
+        </div>
+        <button class="btn-danger" id="applySuspendBtn" style="width:100%; padding:11px; font-weight:800;">
+          🚫 Apply Suspension
+        </button>
+      </div>
+
+      <!-- TAB 3: SEND MAILBOX WARNING -->
+      <div id="ownerTabWarn" style="display:none;">
+        <div class="form-group">
+          <label>Target Username</label>
+          <input type="text" class="form-control" id="ownerWarnUser" placeholder="e.g. brooksch123" />
+        </div>
+        <div class="form-group">
+          <label>Pre-Made Warning Template</label>
+          <select class="form-control" id="ownerWarnPreset">
+            <option value="⚠️ Language Warning|Please avoid using inappropriate words in chat. Further violations will result in a temporary suspension.">⚠️ Language Warning</option>
+            <option value="⚠️ Spam Warning|Stop flooding the chat with repeated messages. Keep the lobby clean.">⚠️ Spam Warning</option>
+            <option value="🚨 Final Warning|This is your final warning from the Owner. One more rule break will lead to a multi-day suspension.">🚨 Final Warning</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Or Custom Warning Message</label>
+          <textarea class="form-control" id="ownerWarnCustom" rows="2" placeholder="Leave blank to use pre-made warning above, or type custom message..."></textarea>
+        </div>
+        <button class="btn-primary" id="sendWarnBtn" style="width:100%; padding:11px; background:#f59e0b;">
+          📩 Send Warning to Mailbox
+        </button>
+      </div>
+
+      <!-- TAB 4: MODERATION & BAD WORD LOGS -->
+      <div id="ownerTabLogs" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">Flagged Words & Security Alerts</span>
+          <button class="btn-primary btn-sm" id="refreshLogsBtn">↻ Refresh</button>
+        </div>
+        <div id="modLogsList" style="max-height:280px; overflow-y:auto;"></div>
+      </div>
     </div>
   </div>
 
@@ -1046,17 +1367,31 @@
     const SUPABASE_URL = "https://tifzrzfiapyeuqtfappd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_1MFrs1S9tB7jJIr8DHoT0g_t8MNEEfj";
 
-    const isSupabaseConfigured =
-      SUPABASE_URL.startsWith("http") &&
-      SUPABASE_ANON_KEY.length > 20;
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
 
-    let sb = null;
-    if (isSupabaseConfigured && window.supabase) {
-      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    /* ==========================================================================
+       2. SENSITIVE / BAD WORDS LIST (BLOCKED IN -18, LOGGED IN 18+)
+       ========================================================================== */
+    const SENSITIVE_WORDS = [
+      "fuck", "shit", "bitch", "asshole", "bastard", "dick", "pussy", "slut",
+      "whore", "nigger", "nigga", "faggot", "cunt", "porn", "sex", "nude",
+      "boobs", "penis", "vagina", "rape", "kill yourself", "kys",
+      "madarchod", "bhenchod", "bhosdike", "chutiya", "gandu", "randi",
+      "harami", "kamina", "lavde", "laude", "mc", "bc", "mkc", "bkl"
+    ];
+
+    function containsSensitiveWord(text) {
+      const clean = text.toLowerCase();
+      return SENSITIVE_WORDS.some((w) => {
+        const pattern = new RegExp(`(^|[^a-z0-9])${w}([^a-z0-9]|$)`, "i");
+        return pattern.test(clean);
+      });
     }
 
     /* ==========================================================================
-       2. APP STATE & CONSTANTS
+       3. APP STATE & CONSTANTS
        ========================================================================== */
     const AVATAR_COLORS = [
       "#6366f1", "#ec4899", "#10b981", "#f59e0b",
@@ -1071,24 +1406,28 @@
 
     const state = {
       user: null,
-      authMode: "create", // "create" | "login" | "edit"
+      authMode: "create",
       activeTab: "chats",
       activeRoom: {
-        id: "world",
+        id: "world_u18",
         type: "world",
-        title: "World Global Lobby",
-        subtitle: "Public room • Anyone online can chat here",
-        avatarText: "🌍",
-        avatarColor: "#4f46e5",
+        title: "-18 Safe Lobby",
+        subtitle: "Under-18 room • Clean chat enforced",
+        avatarText: "🛡️",
+        avatarColor: "#10b981",
         peerUsername: null
       },
       messages: [],
-      profiles: [],
+      profilesMap: {},
+      profilesList: [],
       requests: [],
+      mailbox: [],
       replyTo: null,
+      selectedMsgForSheet: null,
       soundEnabled: true,
       searchQuery: "",
-      inChatFilter: ""
+      inChatFilter: "",
+      suspendInterval: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1096,13 +1435,14 @@
     const els = {
       appShell: $("appShell"),
       connectionBadge: $("connectionBadge"),
-      backendInfoBox: $("backendInfoBox"),
       myAvatar: $("myAvatar"),
       myDisplayName: $("myDisplayName"),
+      myRoleBadge: $("myRoleBadge"),
       myUsernameHandle: $("myUsernameHandle"),
       sidebarList: $("sidebarList"),
       sidebarSearchInput: $("sidebarSearchInput"),
       reqBadge: $("reqBadge"),
+      mailBadge: $("mailBadge"),
       activeRoomAvatar: $("activeRoomAvatar"),
       activeRoomTitle: $("activeRoomTitle"),
       activeRoomSubtitle: $("activeRoomSubtitle"),
@@ -1115,14 +1455,29 @@
       emojiPopover: $("emojiPopover"),
       profileModal: $("profileModal"),
       settingsModal: $("settingsModal"),
+      ownerModal: $("ownerModal"),
       inchatSearchBar: $("inchatSearchBar"),
       inchatSearchInput: $("inchatSearchInput"),
       toastContainer: $("toastContainer")
     };
 
     /* ==========================================================================
-       3. UTILITIES (TOAST, SOUND, SHA-256 HASHING, DEVICE STATS)
+       4. UTILITIES (RELATIVE TIME, TOAST, SOUND, HASHING)
        ========================================================================== */
+    function formatRelativeTime(isoString) {
+      if (!isoString) return "Just now";
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
+      if (diffSec < 60) return "Just now";
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days < 30) return `${days}d ago`;
+      const months = Math.floor(days / 30);
+      return `${months}mo ago`;
+    }
+
     function showToast(msg, borderColor = "var(--accent)") {
       const div = document.createElement("div");
       div.className = "toast";
@@ -1141,7 +1496,7 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(outgoing ? 580 : 440, ctx.currentTime);
         osc.frequency.exponentialRampToValueAtTime(outgoing ? 780 : 620, ctx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -1154,18 +1509,13 @@
       if (!plainText) return null;
       const msgBuffer = new TextEncoder().encode("nexus_salt_" + plainText);
       const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
     }
 
     function getPrivateRoomId(userA, userB) {
       return [userA.toLowerCase(), userB.toLowerCase()].sort().join("__");
-    }
-
-    function formatTime(isoString) {
-      if (!isoString) return "Now";
-      const d = new Date(isoString);
-      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     }
 
     function escapeHTML(str) {
@@ -1185,16 +1535,7 @@
         }
       } catch (e) {}
 
-      let model = "Unknown";
-      try {
-        if (navigator.userAgentData) {
-          const hints = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
-          model = `${hints.platform || ""} ${hints.platformVersion || ""} (${hints.model || "Mobile/PC"})`.trim();
-        }
-      } catch (e) {}
-
       return {
-        model: model,
         browser: navigator.userAgent,
         language: navigator.language || "Unknown",
         screen: `${window.screen.width}x${window.screen.height}`,
@@ -1203,8 +1544,60 @@
       };
     }
 
+    function renderBadgeHTML(username) {
+      const prof = state.profilesMap[username];
+      const role = prof?.role || "user";
+      const badgeText = role === "owner" ? "Owner" : (prof?.badge_text || "Member");
+      const badgeColor = role === "owner" ? "#f59e0b" : (prof?.badge_color || "#6366f1");
+      const glowClass = role === "owner" ? "owner-glow" : "";
+      return `<span class="user-badge ${glowClass}" style="background:${escapeHTML(badgeColor)};">${escapeHTML(badgeText)}</span>`;
+    }
+
     /* ==========================================================================
-       4. AUTHENTICATION & PROFILE MANAGEMENT (UNIQUE USERNAME + PASSWORD)
+       5. SUSPENSION CHECK & LIVE COUNTDOWN LOCK SCREEN
+       ========================================================================== */
+    function checkSuspensionStatus(profileRow) {
+      if (!profileRow || !profileRow.suspended_until) {
+        $("suspendScreen").classList.remove("active");
+        if (state.suspendInterval) clearInterval(state.suspendInterval);
+        return false;
+      }
+
+      const endMs = new Date(profileRow.suspended_until).getTime();
+      if (endMs <= Date.now()) {
+        $("suspendScreen").classList.remove("active");
+        if (state.suspendInterval) clearInterval(state.suspendInterval);
+        return false;
+      }
+
+      $("suspendUserLabel").textContent = "@" + profileRow.username;
+      $("suspendReasonText").textContent = profileRow.suspend_reason || "Violation of community guidelines.";
+      $("suspendScreen").classList.add("active");
+
+      const updateClock = () => {
+        const rem = endMs - Date.now();
+        if (rem <= 0) {
+          $("suspendScreen").classList.remove("active");
+          clearInterval(state.suspendInterval);
+          location.reload();
+          return;
+        }
+        const d = Math.floor(rem / (1000 * 60 * 60 * 24));
+        const h = Math.floor((rem / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((rem / (1000 * 60)) % 60);
+        const s = Math.floor((rem / 1000) % 60);
+        $("suspendCountdown").textContent =
+          `${String(d).padStart(2, "0")}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+      };
+
+      updateClock();
+      if (state.suspendInterval) clearInterval(state.suspendInterval);
+      state.suspendInterval = setInterval(updateClock, 1000);
+      return true;
+    }
+
+    /* ==========================================================================
+       6. AUTHENTICATION, PROFILE & ONE-TIME AGE LOCK
        ========================================================================== */
     function setAuthModalMode(mode) {
       state.authMode = mode;
@@ -1217,51 +1610,43 @@
 
       $("displayNameGroup").style.display = isLogin ? "none" : "block";
       $("avatarColorGroup").style.display = isLogin ? "none" : "block";
+      $("ageGroup").style.display = mode === "create" ? "block" : "none";
+      $("passwordGroup").style.display = isEdit ? "none" : "block";
       $("inputUsername").disabled = isEdit;
 
       if (isEdit) {
-        $("authModalTitle").textContent = "Edit Your Profile ✏️";
+        $("authModalTitle").textContent = "Edit Profile ✏️";
         $("authModalDesc").textContent = "Update your display name or avatar color.";
-        $("authPasswordLabel").parentElement.style.display = "none";
         $("saveProfileBtn").textContent = "Save Changes";
       } else if (isLogin) {
         $("authModalTitle").textContent = "Welcome Back 🔐";
         $("authModalDesc").textContent = "Enter your username and password to log in.";
-        $("authPasswordLabel").parentElement.style.display = "block";
         $("authPasswordLabel").textContent = "Account Password";
-        $("inputAuthPassword").placeholder = "Enter your password...";
         $("saveProfileBtn").textContent = "Log In ⚡";
       } else {
-        $("authModalTitle").textContent = "Set Up Your Profile 🚀";
-        $("authModalDesc").textContent = "Claim a unique username or log in to an existing password-protected account.";
-        $("authPasswordLabel").parentElement.style.display = "block";
-        $("authPasswordLabel").textContent = "Password (Optional — protects your username)";
-        $("inputAuthPassword").placeholder = "Leave blank or set a password...";
-        $("saveProfileBtn").textContent = "Create & Start Chatting ⚡";
+        $("authModalTitle").textContent = "Create Your Profile 🚀";
+        $("authModalDesc").textContent = "Enter your details and age to join the right global lobby.";
+        $("authPasswordLabel").textContent = "Password (Optional — locks your username)";
+        $("saveProfileBtn").textContent = "Create & Join ⚡";
       }
     }
 
     async function handleAuthSubmit(selectedColor) {
-      const uName = $("inputUsername").value
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9_]/g, "");
+      const uName = $("inputUsername").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
       const dName = $("inputDisplayName").value.trim() || uName || "Player";
       const rawPass = $("inputAuthPassword").value.trim();
+      const rawAge = parseInt($("inputUserAge").value, 10);
 
       if (uName.length < 3) {
         return showToast("Username must be at least 3 characters!", "var(--warning)");
       }
+      if (!sb) return showToast("Cloud database offline!", "var(--danger)");
 
-      if (!sb) {
-        return showToast("Cloud database not connected!", "var(--danger)");
-      }
-
-      // EDIT PROFILE MODE
+      // EDIT MODE
       if (state.authMode === "edit" && state.user) {
         state.user.displayName = dName;
         state.user.color = selectedColor;
-        localStorage.setItem("nexuschat_current_user", JSON.stringify(state.user));
+        localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
         await sb.from("profiles").update({ display_name: dName }).eq("username", state.user.username);
         updateProfileUI();
         els.profileModal.classList.remove("open");
@@ -1269,23 +1654,22 @@
         return;
       }
 
-      // Check if username already exists in Supabase
-      const { data: existingUsers, error: fetchErr } = await sb
+      const { data: existingRows, error: fetchErr } = await sb
         .from("profiles")
         .select("*")
         .eq("username", uName)
         .limit(1);
 
-      if (fetchErr) {
-        return showToast("Connection error: " + fetchErr.message, "var(--danger)");
-      }
+      if (fetchErr) return showToast("Error: " + fetchErr.message, "var(--danger)");
+      const existing = existingRows && existingRows.length > 0 ? existingRows[0] : null;
 
-      const existing = existingUsers && existingUsers.length > 0 ? existingUsers[0] : null;
-
-      // CREATE ACCOUNT MODE
+      // CREATE NEW ACCOUNT
       if (state.authMode === "create") {
         if (existing) {
-          return showToast(`@${uName} is already taken! Try another or switch to Log In.`, "var(--danger)");
+          return showToast(`@${uName} is already taken! Switch to Log In if it's yours.`, "var(--danger)");
+        }
+        if (isNaN(rawAge) || rawAge < 5 || rawAge > 120) {
+          return showToast("Please enter a valid age (5–120)!", "var(--warning)");
         }
 
         const passHash = await hashPassword(rawPass);
@@ -1296,37 +1680,43 @@
             username: uName,
             display_name: dName,
             password_hash: passHash,
+            age: rawAge,
+            role: "user",
+            badge_text: "Member",
+            badge_color: "#6366f1",
             device_info: stats
           }
         ]);
 
         if (insertErr) {
-          return showToast("Could not create username: " + insertErr.message, "var(--danger)");
+          return showToast("Registration failed: " + insertErr.message, "var(--danger)");
         }
 
         state.user = {
           displayName: dName,
           username: uName,
           color: selectedColor,
-          hasPassword: Boolean(passHash)
+          passHash: passHash,
+          age: rawAge,
+          role: "user"
         };
       }
 
-      // LOG IN MODE
+      // LOG IN TO EXISTING ACCOUNT
       if (state.authMode === "login") {
         if (!existing) {
-          return showToast(`Account @${uName} does not exist!`, "var(--danger)");
-        }
-        if (!existing.password_hash) {
-          return showToast(`@${uName} has no password set, so it cannot be logged into.`, "var(--warning)");
-        }
-        if (!rawPass) {
-          return showToast("Please enter your password!", "var(--warning)");
+          return showToast(`Account @${uName} not found!`, "var(--danger)");
         }
 
         const enteredHash = await hashPassword(rawPass);
-        if (enteredHash !== existing.password_hash) {
-          return showToast("Incorrect password!", "var(--danger)");
+        if (existing.password_hash) {
+          if (!rawPass || enteredHash !== existing.password_hash) {
+            return showToast("Incorrect password!", "var(--danger)");
+          }
+        } else if (existing.role === "owner") {
+          // Owner first-time login if password not yet set
+        } else {
+          return showToast(`@${uName} has no password set.`, "var(--warning)");
         }
 
         const stats = await getDeviceStats();
@@ -1336,17 +1726,88 @@
           displayName: existing.display_name || uName,
           username: uName,
           color: selectedColor,
-          hasPassword: true
+          passHash: existing.password_hash || enteredHash || null,
+          age: existing.age || null,
+          role: existing.role || "user"
         };
       }
 
-      localStorage.setItem("nexuschat_current_user", JSON.stringify(state.user));
-      updateProfileUI();
-      updatePasswordStatusUI();
+      localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
       els.profileModal.classList.remove("open");
+      await syncMyAccountFromServer();
       await loadAllData();
-      await loadRoomMessages(state.activeRoom.id);
+      selectDefaultLobbyForAge();
       showToast(`Welcome @${uName}! 🚀`, "var(--success)");
+    }
+
+    async function syncMyAccountFromServer() {
+      if (!sb || !state.user) return;
+      const { data } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("username", state.user.username)
+        .limit(1);
+
+      if (data && data.length > 0) {
+        const srv = data[0];
+        state.user.role = srv.role || "user";
+        state.user.age = srv.age;
+        state.user.displayName = srv.display_name || state.user.displayName;
+        state.profilesMap[srv.username] = srv;
+        localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
+
+        updateProfileUI();
+        checkSuspensionStatus(srv);
+      }
+    }
+
+    function selectDefaultLobbyForAge() {
+      const is18Plus = state.user?.role === "owner" || (state.user?.age && state.user.age >= 18);
+      if (is18Plus) {
+        switchRoom({
+          id: "world_18plus",
+          type: "world",
+          title: "18+ Global Lobby",
+          subtitle: "Adults only • Unfiltered open chat",
+          avatarText: "🔥",
+          avatarColor: "#ef4444",
+          peerUsername: null
+        });
+      } else {
+        switchRoom({
+          id: "world_u18",
+          type: "world",
+          title: "-18 Safe Lobby",
+          subtitle: "Under-18 room • Clean chat enforced",
+          avatarText: "🛡️",
+          avatarColor: "#10b981",
+          peerUsername: null
+        });
+      }
+    }
+
+    async function handleOneTimeAgeSave() {
+      const val = parseInt($("settingsAgeInput").value, 10);
+      if (isNaN(val) || val < 5 || val > 120) {
+        return showToast("Enter a valid age between 5 and 120!", "var(--warning)");
+      }
+      if (!sb || !state.user) return;
+
+      const { data, error } = await sb.rpc("set_user_age", {
+        p_username: state.user.username,
+        p_age: val
+      });
+
+      if (error || data !== "OK") {
+        return showToast("Age lock failed: " + (data || error?.message), "var(--danger)");
+      }
+
+      state.user.age = val;
+      localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
+      updateSettingsModalUI();
+      renderSidebar();
+      selectDefaultLobbyForAge();
+      showToast(`Age (${val}) permanently locked! 🔒`, "var(--success)");
     }
 
     async function handleSaveNewPassword() {
@@ -1362,37 +1823,43 @@
         .update({ password_hash: passHash })
         .eq("username", state.user.username);
 
-      if (error) {
-        return showToast("Failed to save password: " + error.message, "var(--danger)");
-      }
+      if (error) return showToast("Error: " + error.message, "var(--danger)");
 
-      state.user.hasPassword = true;
-      localStorage.setItem("nexuschat_current_user", JSON.stringify(state.user));
+      state.user.passHash = passHash;
+      localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
       $("settingsNewPassword").value = "";
-      updatePasswordStatusUI();
-      showToast("Account password saved! 🔒", "var(--success)");
-    }
-
-    function updatePasswordStatusUI() {
-      if (!state.user) return;
-      $("passwordStatusText").innerHTML = state.user.hasPassword
-        ? "✅ <b>Password Active:</b> Your account is protected. You can safely log out and log back in anytime."
-        : "⚠️ <b>No Password Set:</b> Set a password above so you can log back into @" + escapeHTML(state.user.username) + " later.";
+      updateSettingsModalUI();
+      showToast("Password saved! 🔒", "var(--success)");
     }
 
     /* ==========================================================================
-       5. DATA OPERATIONS (PROFILES, REQUESTS, MESSAGES)
+       7. DATA OPERATIONS (PROFILES, REQUESTS, MAILBOX, MESSAGES, DELETE)
        ========================================================================== */
     async function loadAllData() {
       if (!sb || !state.user) return;
-      const [profRes, reqRes] = await Promise.all([
-        sb.from("profiles").select("username, display_name, created_at").order("created_at", { ascending: false }).limit(100),
-        sb.from("requests").select("*").or(`from_user.eq.${state.user.username},to_user.eq.${state.user.username}`)
+      const [profRes, reqRes, mailRes] = await Promise.all([
+        sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
+        sb.from("requests").select("*").or(`from_user.eq.${state.user.username},to_user.eq.${state.user.username}`),
+        sb.from("mailbox").select("*").eq("to_user", state.user.username).order("created_at", { ascending: false }).limit(50)
       ]);
-      if (profRes.data) state.profiles = profRes.data;
+
+      if (profRes.data) {
+        state.profilesList = profRes.data;
+        state.profilesMap = {};
+        profRes.data.forEach((p) => {
+          state.profilesMap[p.username] = p;
+        });
+        if (state.profilesMap[state.user.username]) {
+          checkSuspensionStatus(state.profilesMap[state.user.username]);
+        }
+      }
       if (reqRes.data) state.requests = reqRes.data;
-      updateRequestBadge();
+      if (mailRes.data) state.mailbox = mailRes.data;
+
+      updateProfileUI();
+      updateBadgesCounts();
       renderSidebar();
+      renderMessages();
     }
 
     async function loadRoomMessages(roomId) {
@@ -1403,9 +1870,8 @@
         .eq("room_id", roomId)
         .order("created_at", { ascending: true })
         .limit(200);
-      if (!error && data) {
-        state.messages = data;
-      }
+
+      if (!error && data) state.messages = data;
       renderMessages();
     }
 
@@ -1413,11 +1879,52 @@
       const rawText = els.messageInput.value.trim();
       if (!rawText || !sb || !state.user) return;
 
+      // Age gate enforcement
+      const userAge = state.user.age;
+      const isOwner = state.user.role === "owner";
+
+      if (!isOwner) {
+        if (!userAge) {
+          showToast("Please set your age in Settings ⚙️ before chatting!", "var(--warning)");
+          return;
+        }
+        if (state.activeRoom.id === "world_18plus" && userAge < 18) {
+          return showToast("You must be 18+ to chat in this lobby!", "var(--danger)");
+        }
+        if (state.activeRoom.id === "world_u18" && userAge >= 18) {
+          return showToast("18+ users must use the 18+ Global Lobby!", "var(--warning)");
+        }
+      }
+
+      // Sensitive / Bad word moderation check
+      const hasBadWord = containsSensitiveWord(rawText);
+      if (hasBadWord) {
+        if (state.activeRoom.id === "world_u18") {
+          // Block message in -18 room & log to Owner Panel
+          await sb.rpc("log_moderation_event", {
+            p_username: state.user.username,
+            p_room_id: "world_u18",
+            p_flagged_text: rawText,
+            p_action_taken: "BLOCKED_IN_U18"
+          });
+          els.messageInput.value = "";
+          return showToast("🚫 Restricted word blocked in -18 Lobby & reported to Owner!", "var(--danger)");
+        } else if (state.activeRoom.id === "world_18plus") {
+          // Allow message in 18+ room, silently log to Owner Panel
+          sb.rpc("log_moderation_event", {
+            p_username: state.user.username,
+            p_room_id: "world_18plus",
+            p_flagged_text: rawText,
+            p_action_taken: "LOGGED_IN_18PLUS"
+          });
+        }
+      }
+
       const payload = {
         room_id: state.activeRoom.id,
         sender: state.user.username,
         text: state.replyTo
-          ? `↩️ @${state.replyTo.sender}: "${state.replyTo.text.slice(0, 40)}"\n${rawText}`
+          ? `↩️ @${state.replyTo.sender}: "${state.replyTo.text.slice(0, 38)}"\n${rawText}`
           : rawText
       };
 
@@ -1428,16 +1935,31 @@
 
       const { error } = await sb.from("messages").insert([payload]);
       if (error) {
-        showToast("Error sending message: " + error.message, "var(--danger)");
+        showToast("Message blocked (check suspension or connection).", "var(--danger)");
       }
+    }
+
+    async function deleteMessageById(msgId) {
+      if (!sb || !state.user || !msgId) return;
+      const { data, error } = await sb.rpc("delete_chat_message", {
+        p_msg_id: msgId,
+        p_username: state.user.username,
+        p_pass_hash: state.user.passHash || ""
+      });
+
+      if (error || data !== "OK") {
+        return showToast("Could not delete: " + (data || error?.message), "var(--danger)");
+      }
+
+      state.messages = state.messages.filter((m) => m.id !== msgId);
+      renderMessages();
+      showToast("Message deleted 🗑️");
     }
 
     async function sendFriendRequest(targetUsername) {
       const cleanTarget = targetUsername.replace(/^@/, "").trim().toLowerCase();
-      if (!cleanTarget) return showToast("Please enter a username first!", "var(--warning)");
-      if (cleanTarget === state.user.username) {
-        return showToast("You cannot send a request to yourself!", "var(--warning)");
-      }
+      if (!cleanTarget) return showToast("Enter a username first!", "var(--warning)");
+      if (cleanTarget === state.user.username) return showToast("Cannot add yourself!", "var(--warning)");
 
       const existing = state.requests.find(
         (r) =>
@@ -1446,23 +1968,16 @@
       );
 
       if (existing) {
-        if (existing.status === "accepted") {
-          return showToast(`@${cleanTarget} is already in your chat list!`);
-        }
-        return showToast("Chat request is already pending!");
+        return showToast(existing.status === "accepted" ? "Already in your chats!" : "Request already pending!");
       }
 
       const { error } = await sb.from("requests").insert([
-        {
-          from_user: state.user.username,
-          to_user: cleanTarget,
-          status: "pending"
-        }
+        { from_user: state.user.username, to_user: cleanTarget, status: "pending" }
       ]);
 
       if (error) return showToast("Failed: " + error.message, "var(--danger)");
       await loadAllData();
-      showToast(`Chat request sent to @${cleanTarget}! 📩`, "var(--success)");
+      showToast(`Request sent to @${cleanTarget}! 📩`, "var(--success)");
     }
 
     async function respondToRequest(reqId, newStatus) {
@@ -1475,13 +1990,138 @@
       await loadAllData();
     }
 
+    async function markMailAsRead(mailId) {
+      if (!sb) return;
+      await sb.from("mailbox").update({ is_read: true }).eq("id", mailId);
+      const item = state.mailbox.find((m) => m.id === mailId);
+      if (item) item.is_read = true;
+      updateBadgesCounts();
+      renderSidebar();
+    }
+
     /* ==========================================================================
-       6. SUPABASE REALTIME SUBSCRIPTIONS
+       8. OWNER PANEL ACTIONS
+       ========================================================================== */
+    async function ownerAssignBadge(resetToMember = false) {
+      const target = $("ownerBadgeUser").value.replace(/^@/, "").trim().toLowerCase();
+      const text = resetToMember ? "Member" : ($("ownerBadgeText").value.trim() || "Member");
+      const color = resetToMember ? "#6366f1" : $("ownerBadgeColor").value;
+
+      if (!target) return showToast("Enter target username!", "var(--warning)");
+
+      const { data, error } = await sb.rpc("owner_set_badge", {
+        p_owner: state.user.username,
+        p_pass_hash: state.user.passHash || "",
+        p_target: target,
+        p_badge_text: text,
+        p_badge_color: color
+      });
+
+      if (error || data !== "OK") {
+        return showToast("Failed: " + (data || error?.message), "var(--danger)");
+      }
+      await loadAllData();
+      showToast(`Badge [${text}] assigned to @${target}! 🏷️`, "var(--success)");
+    }
+
+    async function ownerSuspendUser() {
+      const target = $("ownerSuspendUser").value.replace(/^@/, "").trim().toLowerCase();
+      const hours = parseInt($("ownerSuspendHours").value, 10);
+      const customReason = $("ownerSuspendCustom").value.trim();
+      const presetReason = $("ownerSuspendPreset").value;
+      const finalReason = customReason || presetReason;
+
+      if (!target) return showToast("Enter target username!", "var(--warning)");
+
+      const { data, error } = await sb.rpc("owner_suspend_user", {
+        p_owner: state.user.username,
+        p_pass_hash: state.user.passHash || "",
+        p_target: target,
+        p_hours: hours,
+        p_reason: finalReason
+      });
+
+      if (error || data !== "OK") {
+        return showToast("Failed: " + (data || error?.message), "var(--danger)");
+      }
+      await loadAllData();
+      showToast(
+        hours === 0 ? `✅ @${target} unsuspended!` : `🚫 @${target} suspended for ${hours} hours!`,
+        hours === 0 ? "var(--success)" : "var(--danger)"
+      );
+    }
+
+    async function ownerSendWarning() {
+      const target = $("ownerWarnUser").value.replace(/^@/, "").trim().toLowerCase();
+      const customBody = $("ownerWarnCustom").value.trim();
+      const [presetTitle, presetBody] = $("ownerWarnPreset").value.split("|");
+
+      if (!target) return showToast("Enter target username!", "var(--warning)");
+
+      const { data, error } = await sb.rpc("owner_send_warning", {
+        p_owner: state.user.username,
+        p_pass_hash: state.user.passHash || "",
+        p_target: target,
+        p_title: customBody ? "⚠️ Official Warning from Owner" : presetTitle,
+        p_body: customBody || presetBody
+      });
+
+      if (error || data !== "OK") {
+        return showToast("Failed: " + (data || error?.message), "var(--danger)");
+      }
+      $("ownerWarnCustom").value = "";
+      showToast(`⚠️ Warning delivered to @${target}'s Mailbox!`, "var(--success)");
+    }
+
+    async function ownerLoadModLogs() {
+      const box = $("modLogsList");
+      box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:10px;">Loading logs...</div>`;
+
+      const { data, error } = await sb.rpc("owner_get_mod_logs", {
+        p_owner: state.user.username,
+        p_pass_hash: state.user.passHash || ""
+      });
+
+      if (error) {
+        box.innerHTML = `<div style="color:var(--danger); font-size:12px;">Error: ${escapeHTML(error.message)}</div>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:10px;">No flagged words or security alerts yet.</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      data.forEach((log) => {
+        const div = document.createElement("div");
+        div.className = "mod-log-item";
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+            <strong style="color:var(--warning);">@${escapeHTML(log.username)}</strong>
+            <span style="color:var(--text-muted); font-size:10.5px;">${formatRelativeTime(log.created_at)}</span>
+          </div>
+          <div style="color:var(--text-primary); margin-bottom:4px;">"${escapeHTML(log.flagged_text)}"</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:10px; color:var(--danger); font-weight:800;">${escapeHTML(log.room_id)} • ${escapeHTML(log.action_taken)}</span>
+            <button class="btn-sm btn-warning">Warn</button>
+          </div>
+        `;
+        div.querySelector("button").onclick = () => {
+          $("ownerWarnUser").value = log.username;
+          switchOwnerTab("warn");
+        };
+        box.appendChild(div);
+      });
+    }
+
+    /* ==========================================================================
+       9. SUPABASE REALTIME SUBSCRIPTIONS
        ========================================================================== */
     function initRealtime() {
       if (!sb) return;
 
-      sb.channel("nexus-realtime")
+      sb.channel("nexus-v2-realtime")
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "messages" },
@@ -1494,11 +2134,26 @@
                 renderMessages();
               }
               if (msg.sender !== state.user.username) playPopSound(false);
-            } else {
+            } else if (msg.room_id.includes(state.user.username)) {
               playPopSound(false);
-              showToast(`New message from @${msg.sender}`);
+              showToast(`New DM from @${msg.sender}`);
             }
           }
+        )
+        .on(
+          "postgres_changes",
+          { event: "DELETE", schema: "public", table: "messages" },
+          (payload) => {
+            if (payload.old && payload.old.id) {
+              state.messages = state.messages.filter((m) => m.id !== payload.old.id);
+              renderMessages();
+            }
+          }
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "profiles" },
+          () => loadAllData()
         )
         .on(
           "postgres_changes",
@@ -1507,33 +2162,65 @@
         )
         .on(
           "postgres_changes",
-          { event: "INSERT", schema: "public", table: "profiles" },
-          () => loadAllData()
+          { event: "INSERT", schema: "public", table: "mailbox" },
+          (payload) => {
+            if (state.user && payload.new.to_user === state.user.username) {
+              playPopSound(false);
+              showToast(`📬 New Mail: ${payload.new.title}`, "var(--danger)");
+              loadAllData();
+            }
+          }
         )
         .subscribe();
     }
 
     /* ==========================================================================
-       7. UI RENDERING ENGINE
+       10. UI RENDERING ENGINE
        ========================================================================== */
     function updateProfileUI() {
       if (!state.user) return;
+      const srv = state.profilesMap[state.user.username];
+      const isOwner = (srv?.role || state.user.role) === "owner";
+
       els.myDisplayName.textContent = state.user.displayName;
-      els.myUsernameHandle.textContent = "@" + state.user.username;
+      els.myUsernameHandle.textContent = `@${state.user.username} ${state.user.age ? `• ${state.user.age} yrs` : "• Age not set"}`;
       els.myAvatar.style.background = state.user.color;
       els.myAvatar.childNodes[0].nodeValue = state.user.displayName.charAt(0).toUpperCase();
+
+      const badgeText = isOwner ? "Owner" : (srv?.badge_text || "Member");
+      const badgeColor = isOwner ? "#f59e0b" : (srv?.badge_color || "#6366f1");
+      els.myRoleBadge.textContent = badgeText;
+      els.myRoleBadge.style.background = badgeColor;
+      els.myRoleBadge.classList.toggle("owner-glow", isOwner);
+
+      $("openOwnerPanelBtn").style.display = isOwner ? "inline-flex" : "none";
     }
 
-    function updateRequestBadge() {
-      const incomingPending = state.requests.filter(
-        (r) => r.to_user === state.user.username && r.status === "pending"
-      );
-      if (incomingPending.length > 0) {
-        els.reqBadge.style.display = "inline-block";
-        els.reqBadge.textContent = incomingPending.length;
+    function updateSettingsModalUI() {
+      if (!state.user) return;
+      if (state.user.age) {
+        $("legacyAgeInputRow").style.display = "none";
+        $("ageLockStatusText").innerHTML = `✅ <b>Verified Age: ${state.user.age} years</b> (Permanently Locked)`;
       } else {
-        els.reqBadge.style.display = "none";
+        $("legacyAgeInputRow").style.display = "flex";
+        $("ageLockStatusText").innerHTML = `⚠️ Legacy account: Set your age once to unlock your age-appropriate lobby.`;
       }
+
+      $("passwordStatusText").innerHTML = state.user.passHash
+        ? "✅ <b>Password Active:</b> Your username is protected."
+        : "⚠️ <b>No Password Set:</b> Add a password to lock your account.";
+    }
+
+    function updateBadgesCounts() {
+      const pendingReqs = state.requests.filter(
+        (r) => r.to_user === state.user.username && r.status === "pending"
+      ).length;
+      els.reqBadge.style.display = pendingReqs > 0 ? "inline-block" : "none";
+      els.reqBadge.textContent = pendingReqs;
+
+      const unreadMails = state.mailbox.filter((m) => !m.is_read).length;
+      els.mailBadge.style.display = unreadMails > 0 ? "inline-block" : "none";
+      els.mailBadge.textContent = unreadMails;
     }
 
     function switchRoom(roomConfig) {
@@ -1551,36 +2238,78 @@
     function renderSidebar() {
       const q = state.searchQuery.toLowerCase();
       els.sidebarList.innerHTML = "";
+      const isOwner = state.user?.role === "owner";
+      const age = state.user?.age;
 
       if (state.activeTab === "chats") {
-        const worldDiv = document.createElement("div");
-        worldDiv.className = `chat-item ${state.activeRoom.id === "world" ? "active" : ""}`;
-        worldDiv.innerHTML = `
-          <div class="avatar" style="background:#4f46e5;">🌍<span class="status-dot"></span></div>
+        const lblRooms = document.createElement("div");
+        lblRooms.className = "section-label";
+        lblRooms.textContent = "Global Age-Gated Lobbies";
+        els.sidebarList.appendChild(lblRooms);
+
+        // -18 Lobby
+        const canAccessU18 = isOwner || (age && age < 18);
+        const u18Div = document.createElement("div");
+        u18Div.className = `chat-item ${state.activeRoom.id === "world_u18" ? "active" : ""} ${!canAccessU18 ? "locked" : ""}`;
+        u18Div.innerHTML = `
+          <div class="avatar" style="background:#10b981;">🛡️</div>
           <div class="chat-item-body">
             <div class="chat-item-top">
-              <span class="chat-item-title">World Global Lobby</span>
-              <span class="chat-item-time">LIVE</span>
+              <span class="chat-item-title">-18 Safe Lobby</span>
+              <span class="chat-item-time">${canAccessU18 ? "OPEN" : "LOCKED"}</span>
             </div>
-            <div class="chat-item-sub">Public global chat room</div>
+            <div class="chat-item-sub">Under-18 room • Clean chat enforced</div>
           </div>
         `;
-        worldDiv.onclick = () =>
+        u18Div.onclick = () => {
+          if (!age && !isOwner) return showToast("Set your age in Settings ⚙️ first!", "var(--warning)");
+          if (!canAccessU18) return showToast("Only Under-18 users can enter this lobby!", "var(--danger)");
           switchRoom({
-            id: "world",
+            id: "world_u18",
             type: "world",
-            title: "World Global Lobby",
-            subtitle: "Public room • Anyone online can chat here",
-            avatarText: "🌍",
-            avatarColor: "#4f46e5",
+            title: "-18 Safe Lobby",
+            subtitle: "Under-18 room • Clean chat enforced",
+            avatarText: "🛡️",
+            avatarColor: "#10b981",
             peerUsername: null
           });
-        els.sidebarList.appendChild(worldDiv);
+        };
+        els.sidebarList.appendChild(u18Div);
 
-        const label = document.createElement("div");
-        label.className = "section-label";
-        label.textContent = "Private Direct Chats";
-        els.sidebarList.appendChild(label);
+        // 18+ Lobby
+        const canAccess18Plus = isOwner || (age && age >= 18);
+        const plus18Div = document.createElement("div");
+        plus18Div.className = `chat-item ${state.activeRoom.id === "world_18plus" ? "active" : ""} ${!canAccess18Plus ? "locked" : ""}`;
+        plus18Div.innerHTML = `
+          <div class="avatar" style="background:#ef4444;">🔥</div>
+          <div class="chat-item-body">
+            <div class="chat-item-top">
+              <span class="chat-item-title">18+ Global Lobby</span>
+              <span class="chat-item-time">${canAccess18Plus ? "OPEN" : "18+ ONLY"}</span>
+            </div>
+            <div class="chat-item-sub">Adults only • Unfiltered open chat</div>
+          </div>
+        `;
+        plus18Div.onclick = () => {
+          if (!age && !isOwner) return showToast("Set your age in Settings ⚙️ first!", "var(--warning)");
+          if (!canAccess18Plus) return showToast("You must be 18+ to enter this lobby!", "var(--danger)");
+          switchRoom({
+            id: "world_18plus",
+            type: "world",
+            title: "18+ Global Lobby",
+            subtitle: "Adults only • Unfiltered open chat",
+            avatarText: "🔥",
+            avatarColor: "#ef4444",
+            peerUsername: null
+          });
+        };
+        els.sidebarList.appendChild(plus18Div);
+
+        // Private DMs
+        const lblDM = document.createElement("div");
+        lblDM.className = "section-label";
+        lblDM.textContent = "Private Direct Chats";
+        els.sidebarList.appendChild(lblDM);
 
         const friends = state.requests
           .filter((r) => r.status === "accepted")
@@ -1589,23 +2318,22 @@
 
         if (friends.length === 0) {
           const empty = document.createElement("div");
-          empty.style.cssText = "padding:16px; text-align:center; color:var(--text-muted); font-size:13px;";
-          empty.innerHTML = `No private chats yet.<br/>Go to the <b>Find</b> tab to send a chat request!`;
+          empty.style.cssText = "padding:14px; text-align:center; color:var(--text-muted); font-size:12px;";
+          empty.innerHTML = `No private chats yet.<br/>Use the <b>Find</b> tab to connect with users.`;
           els.sidebarList.appendChild(empty);
         } else {
           friends.forEach((friendUname) => {
             const roomId = getPrivateRoomId(state.user.username, friendUname);
-            const color = "#10b981";
             const item = document.createElement("div");
             item.className = `chat-item ${state.activeRoom.id === roomId ? "active" : ""}`;
             item.innerHTML = `
-              <div class="avatar" style="background:${color};">${friendUname.charAt(0).toUpperCase()}<span class="status-dot"></span></div>
+              <div class="avatar" style="background:#3b82f6;">${friendUname.charAt(0).toUpperCase()}</div>
               <div class="chat-item-body">
                 <div class="chat-item-top">
-                  <span class="chat-item-title">@${escapeHTML(friendUname)}</span>
+                  <span class="chat-item-title">@${escapeHTML(friendUname)} ${renderBadgeHTML(friendUname)}</span>
                   <span class="chat-item-time">DM</span>
                 </div>
-                <div class="chat-item-sub">Private 1-on-1 direct chat</div>
+                <div class="chat-item-sub">Private 1-on-1 chat</div>
               </div>
             `;
             item.onclick = () =>
@@ -1613,64 +2341,54 @@
                 id: roomId,
                 type: "private",
                 title: "@" + friendUname,
-                subtitle: "Private Chat • Only visible to you both",
+                subtitle: "Private Chat • End-to-end room",
                 avatarText: friendUname.charAt(0).toUpperCase(),
-                avatarColor: color,
+                avatarColor: "#3b82f6",
                 peerUsername: friendUname
               });
             els.sidebarList.appendChild(item);
           });
         }
       } else if (state.activeTab === "people") {
-        const label = document.createElement("div");
-        label.className = "section-label";
-        label.textContent = "Registered Users";
-        els.sidebarList.appendChild(label);
+        const lbl = document.createElement("div");
+        lbl.className = "section-label";
+        lbl.textContent = "Registered Members";
+        els.sidebarList.appendChild(lbl);
 
-        const users = state.profiles.filter(
+        const users = state.profilesList.filter(
           (p) => p.username !== state.user.username && p.username.includes(q)
         );
 
-        if (users.length === 0) {
-          const empty = document.createElement("div");
-          empty.style.cssText = "padding:16px; text-align:center; color:var(--text-muted); font-size:13px;";
-          empty.textContent = "No users found. Type an exact @username above and tap '+ Add'!";
-          els.sidebarList.appendChild(empty);
-        } else {
-          users.forEach((u) => {
-            const card = document.createElement("div");
-            card.className = "request-card";
-            card.innerHTML = `
-              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <div class="avatar sm" style="background:#6366f1;">${u.username.charAt(0).toUpperCase()}</div>
-                <div style="min-width:0;">
-                  <div class="profile-name">@${escapeHTML(u.username)}</div>
-                  <div style="font-size:11.5px; color:var(--text-secondary);">${escapeHTML(u.display_name || "Active User")}</div>
+        users.forEach((u) => {
+          const card = document.createElement("div");
+          card.className = "request-card";
+          card.innerHTML = `
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <div class="avatar sm" style="background:#6366f1;">${u.username.charAt(0).toUpperCase()}</div>
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <span class="profile-name">@${escapeHTML(u.username)}</span>
+                  ${renderBadgeHTML(u.username)}
                 </div>
+                <div style="font-size:11px; color:var(--text-secondary);">${escapeHTML(u.display_name || "Member")}</div>
               </div>
-              <button class="btn-primary btn-sm">Request</button>
-            `;
-            card.querySelector("button").onclick = () => sendFriendRequest(u.username);
-            els.sidebarList.appendChild(card);
-          });
-        }
+            </div>
+            <button class="btn-primary btn-sm">Add</button>
+          `;
+          card.querySelector("button").onclick = () => sendFriendRequest(u.username);
+          els.sidebarList.appendChild(card);
+        });
       } else if (state.activeTab === "requests") {
-        const incoming = state.requests.filter(
-          (r) => r.to_user === state.user.username && r.status === "pending"
-        );
-        const outgoing = state.requests.filter(
-          (r) => r.from_user === state.user.username && r.status === "pending"
-        );
-
-        const lbl1 = document.createElement("div");
-        lbl1.className = "section-label";
-        lbl1.textContent = `Incoming Requests (${incoming.length})`;
-        els.sidebarList.appendChild(lbl1);
+        const incoming = state.requests.filter((r) => r.to_user === state.user.username && r.status === "pending");
+        const lbl = document.createElement("div");
+        lbl.className = "section-label";
+        lbl.textContent = `Incoming Requests (${incoming.length})`;
+        els.sidebarList.appendChild(lbl);
 
         if (incoming.length === 0) {
           const p = document.createElement("div");
-          p.style.cssText = "padding:10px; font-size:12.5px; color:var(--text-muted);";
-          p.textContent = "No incoming chat requests.";
+          p.style.cssText = "padding:12px; font-size:12px; color:var(--text-muted);";
+          p.textContent = "No pending requests.";
           els.sidebarList.appendChild(p);
         } else {
           incoming.forEach((req) => {
@@ -1678,10 +2396,10 @@
             card.className = "request-card";
             card.innerHTML = `
               <div>
-                <div class="profile-name">@${escapeHTML(req.from_user)}</div>
-                <div style="font-size:11.5px; color:var(--text-secondary);">Wants to chat privately</div>
+                <div class="profile-name">@${escapeHTML(req.from_user)} ${renderBadgeHTML(req.from_user)}</div>
+                <div style="font-size:11px; color:var(--text-secondary);">Wants to chat privately</div>
               </div>
-              <div class="request-actions">
+              <div style="display:flex; gap:5px;">
                 <button class="btn-sm btn-success">Accept</button>
                 <button class="btn-sm btn-danger">✕</button>
               </div>
@@ -1692,26 +2410,45 @@
             els.sidebarList.appendChild(card);
           });
         }
+      } else if (state.activeTab === "mailbox") {
+        const lbl = document.createElement("div");
+        lbl.className = "section-label";
+        lbl.textContent = `System & Owner Mailbox (${state.mailbox.length})`;
+        els.sidebarList.appendChild(lbl);
 
-        const lbl2 = document.createElement("div");
-        lbl2.className = "section-label";
-        lbl2.textContent = `Sent Pending (${outgoing.length})`;
-        els.sidebarList.appendChild(lbl2);
-
-        outgoing.forEach((req) => {
-          const card = document.createElement("div");
-          card.className = "request-card";
-          card.innerHTML = `
-            <div>
-              <div class="profile-name">@${escapeHTML(req.to_user)}</div>
-              <div style="font-size:11.5px; color:var(--warning);">Waiting for approval...</div>
-            </div>
-            <button class="btn-sm btn-danger">Cancel</button>
-          `;
-          card.querySelector("button").onclick = () => respondToRequest(req.id, "rejected");
-          els.sidebarList.appendChild(card);
-        });
+        if (state.mailbox.length === 0) {
+          const p = document.createElement("div");
+          p.style.cssText = "padding:16px; text-align:center; font-size:12.5px; color:var(--text-muted);";
+          p.textContent = "Your mailbox is empty. Keep following the rules! ✨";
+          els.sidebarList.appendChild(p);
+        } else {
+          state.mailbox.forEach((m) => {
+            const card = document.createElement("div");
+            card.className = `mail-card ${m.is_warning ? "warning" : ""} ${!m.is_read ? "unread" : ""}`;
+            card.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <strong style="font-size:13px; color:${m.is_warning ? "var(--danger)" : "var(--accent)"};">${escapeHTML(m.title)}</strong>
+                <span style="font-size:10.5px; color:var(--text-muted);">${formatRelativeTime(m.created_at)}</span>
+              </div>
+              <div style="font-size:12.5px; color:var(--text-primary); margin-bottom:5px;">${escapeHTML(m.body)}</div>
+              <div style="font-size:10.5px; color:var(--text-secondary);">From: ${escapeHTML(m.from_user)} ${!m.is_read ? "• Tap to mark read" : ""}</div>
+            `;
+            card.onclick = () => markMailAsRead(m.id);
+            els.sidebarList.appendChild(card);
+          });
+        }
       }
+    }
+
+    function openMessageActionSheet(msg) {
+      state.selectedMsgForSheet = msg;
+      const isOut = msg.sender === state.user.username;
+      const isOwner = state.user.role === "owner";
+
+      $("sheetMsgPreview").textContent = `@${msg.sender}: ${msg.text}`;
+      $("sheetAddFriendBtn").style.display = !isOut ? "flex" : "none";
+      $("sheetDeleteBtn").style.display = (isOut || isOwner) ? "flex" : "none";
+      $("msgActionSheet").classList.add("open");
     }
 
     function renderMessages() {
@@ -1721,21 +2458,27 @@
       const banner = document.createElement("div");
       banner.className = "system-banner";
       banner.textContent =
-        state.activeRoom.id === "world"
-          ? "🌍 Welcome to World Chat! Tap any @username to send a private chat request."
-          : `💬 Private Room with ${state.activeRoom.title}. Messages here are private between you two.`;
+        state.activeRoom.id === "world_u18"
+          ? "🛡️ -18 Safe Lobby • Hold (long-press) any message to reply or delete."
+          : state.activeRoom.id === "world_18plus"
+          ? "🔥 18+ Global Lobby • Hold (long-press) any message for options."
+          : `💬 Private Room with ${state.activeRoom.title}`;
       els.messagesArea.appendChild(banner);
 
-      const filtered = state.messages.filter((m) =>
-        !filter ||
-        m.text.toLowerCase().includes(filter) ||
-        m.sender.toLowerCase().includes(filter)
+      const filtered = state.messages.filter(
+        (m) =>
+          !filter ||
+          m.text.toLowerCase().includes(filter) ||
+          m.sender.toLowerCase().includes(filter)
       );
 
-      filtered.forEach((msg) => {
+      filtered.forEach((msg, idx) => {
         const isOut = msg.sender === state.user.username;
+        const prevMsg = idx > 0 ? filtered[idx - 1] : null;
+        const isGrouped = prevMsg && prevMsg.sender === msg.sender;
+
         const row = document.createElement("div");
-        row.className = `msg-row ${isOut ? "outgoing" : "incoming"}`;
+        row.className = `msg-row ${isOut ? "outgoing" : "incoming"} ${isGrouped ? "grouped" : ""}`;
 
         let displayBody = escapeHTML(msg.text);
         let quoteHTML = "";
@@ -1749,40 +2492,55 @@
         const avatarBg = isOut ? state.user.color : "#3b82f6";
 
         row.innerHTML = `
-          ${!isOut ? `<div class="avatar sm" style="background:${avatarBg};">${avatarLetter}</div>` : ""}
+          ${
+            !isOut
+              ? !isGrouped
+                ? `<div class="avatar sm" style="background:${avatarBg};">${avatarLetter}</div>`
+                : `<div class="avatar-spacer"></div>`
+              : ""
+          }
           <div class="msg-bubble-wrap">
-            ${!isOut ? `
-              <div class="msg-sender-line">
-                <span class="msg-sender-name" title="Click to send chat request">@${escapeHTML(msg.sender)}</span>
-              </div>` : ""}
+            ${
+              !isGrouped
+                ? `<div class="msg-sender-line">
+                    <span class="msg-sender-name">@${escapeHTML(msg.sender)}</span>
+                    ${renderBadgeHTML(msg.sender)}
+                  </div>`
+                : ""
+            }
             <div class="msg-bubble">
               ${quoteHTML}
               <div class="msg-text">${displayBody}</div>
               <div class="msg-footer">
-                <span>${formatTime(msg.created_at)}</span>
+                <span>${formatRelativeTime(msg.created_at)}</span>
                 ${isOut ? "<span>✓✓</span>" : ""}
               </div>
             </div>
           </div>
-          <div class="msg-actions">
-            <button class="msg-act-btn reply-trigger" title="Reply">↩️</button>
-            ${!isOut ? `<button class="msg-act-btn req-trigger" title="Send Friend Request">➕</button>` : ""}
-          </div>
         `;
 
-        row.querySelector(".reply-trigger").onclick = () => {
-          state.replyTo = { id: msg.id, sender: msg.sender, text: msg.text };
-          els.replyToUser.textContent = `Replying to @${msg.sender}`;
-          els.replyToSnippet.textContent = msg.text;
-          els.replyPreviewBar.classList.add("active");
-          els.messageInput.focus();
-        };
+        // LONG PRESS (TOUCH) & RIGHT-CLICK (DESKTOP) SUPPORT
+        let pressTimer = null;
+        const bubble = row.querySelector(".msg-bubble");
 
-        const reqBtn = row.querySelector(".req-trigger");
-        if (reqBtn) reqBtn.onclick = () => sendFriendRequest(msg.sender);
+        bubble.addEventListener("touchstart", () => {
+          pressTimer = setTimeout(() => {
+            if (navigator.vibrate) navigator.vibrate(25);
+            openMessageActionSheet(msg);
+          }, 480);
+        }, { passive: true });
 
-        const senderNameEl = row.querySelector(".msg-sender-name");
-        if (senderNameEl) senderNameEl.onclick = () => sendFriendRequest(msg.sender);
+        bubble.addEventListener("touchend", () => clearTimeout(pressTimer));
+        bubble.addEventListener("touchmove", () => clearTimeout(pressTimer));
+        bubble.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          openMessageActionSheet(msg);
+        });
+
+        const senderEl = row.querySelector(".msg-sender-name");
+        if (senderEl && !isOut) {
+          senderEl.onclick = () => sendFriendRequest(msg.sender);
+        }
 
         els.messagesArea.appendChild(row);
       });
@@ -1795,8 +2553,19 @@
       els.replyPreviewBar.classList.remove("active");
     }
 
+    function switchOwnerTab(tabKey) {
+      document.querySelectorAll(".owner-tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.otab === tabKey);
+      });
+      $("ownerTabBadges").style.display = tabKey === "badges" ? "block" : "none";
+      $("ownerTabSuspend").style.display = tabKey === "suspend" ? "block" : "none";
+      $("ownerTabWarn").style.display = tabKey === "warn" ? "block" : "none";
+      $("ownerTabLogs").style.display = tabKey === "logs" ? "block" : "none";
+      if (tabKey === "logs") ownerLoadModLogs();
+    }
+
     /* ==========================================================================
-       8. EVENT LISTENERS & BOOT SEQUENCE
+       11. EVENT LISTENERS & BOOT SEQUENCE
        ========================================================================== */
     function setupEventListeners() {
       document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -1820,7 +2589,7 @@
           els.sidebarSearchInput.value = "";
           state.searchQuery = "";
         } else {
-          showToast("Type a @username in the search box and tap '+ Add'!");
+          showToast("Type a @username first!");
         }
       };
 
@@ -1834,11 +2603,48 @@
 
       els.messageInput.addEventListener("input", () => {
         els.messageInput.style.height = "auto";
-        els.messageInput.style.height = Math.min(els.messageInput.scrollHeight, 110) + "px";
+        els.messageInput.style.height = Math.min(els.messageInput.scrollHeight, 100) + "px";
       });
 
       $("cancelReplyBtn").onclick = clearReply;
 
+      // Action Sheet Buttons
+      $("sheetReplyBtn").onclick = () => {
+        const m = state.selectedMsgForSheet;
+        if (m) {
+          state.replyTo = { id: m.id, sender: m.sender, text: m.text };
+          els.replyToUser.textContent = `Replying to @${m.sender}`;
+          els.replyToSnippet.textContent = m.text;
+          els.replyPreviewBar.classList.add("active");
+          els.messageInput.focus();
+        }
+        $("msgActionSheet").classList.remove("open");
+      };
+
+      $("sheetCopyBtn").onclick = () => {
+        if (state.selectedMsgForSheet) {
+          navigator.clipboard?.writeText(state.selectedMsgForSheet.text);
+          showToast("Copied to clipboard! 📋");
+        }
+        $("msgActionSheet").classList.remove("open");
+      };
+
+      $("sheetAddFriendBtn").onclick = () => {
+        if (state.selectedMsgForSheet) sendFriendRequest(state.selectedMsgForSheet.sender);
+        $("msgActionSheet").classList.remove("open");
+      };
+
+      $("sheetDeleteBtn").onclick = () => {
+        if (state.selectedMsgForSheet) deleteMessageById(state.selectedMsgForSheet.id);
+        $("msgActionSheet").classList.remove("open");
+      };
+
+      $("sheetCancelBtn").onclick = () => $("msgActionSheet").classList.remove("open");
+      $("msgActionSheet").onclick = (e) => {
+        if (e.target.id === "msgActionSheet") $("msgActionSheet").classList.remove("open");
+      };
+
+      // Emojis
       QUICK_EMOJIS.forEach((em) => {
         const b = document.createElement("button");
         b.className = "emoji-btn";
@@ -1861,9 +2667,7 @@
         }
       });
 
-      $("mobileBackBtn").onclick = () => {
-        els.appShell.classList.remove("mobile-chat-open");
-      };
+      $("mobileBackBtn").onclick = () => els.appShell.classList.remove("mobile-chat-open");
 
       $("toggleSearchBtn").onclick = () => {
         els.inchatSearchBar.classList.toggle("open");
@@ -1889,29 +2693,28 @@
       };
 
       $("exportChatBtn").onclick = () => {
-        const lines = state.messages.map(
-          (m) => `[${formatTime(m.created_at)}] @${m.sender}: ${m.text}`
-        );
+        const lines = state.messages.map((m) => `[${formatRelativeTime(m.created_at)}] @${m.sender}: ${m.text}`);
         const blob = new Blob([lines.join("\n")], { type: "text/plain" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `${state.activeRoom.id}_chat.txt`;
         a.click();
-        showToast("Chat history downloaded! 📥");
+        showToast("Chat exported! 📥");
       };
 
       $("soundToggleBtn").onclick = () => {
         state.soundEnabled = !state.soundEnabled;
         $("soundToggleBtn").textContent = state.soundEnabled ? "🔔" : "🔕";
-        showToast(state.soundEnabled ? "Notification sound ON" : "Notification sound MUTED");
+        showToast(state.soundEnabled ? "Sound ON" : "Sound MUTED");
       };
 
+      // Settings Modal
       $("openSettingsBtn").onclick = () => {
-        updatePasswordStatusUI();
+        updateSettingsModalUI();
         els.settingsModal.classList.add("open");
       };
       $("closeSettingsBtn").onclick = () => els.settingsModal.classList.remove("open");
-
+      $("saveOneTimeAgeBtn").onclick = handleOneTimeAgeSave;
       $("savePasswordBtn").onclick = handleSaveNewPassword;
 
       document.querySelectorAll(".theme-option").forEach((btn) => {
@@ -1924,11 +2727,33 @@
         };
       });
 
-      $("logoutBtn").onclick = () => {
+      const doLogout = () => {
+        localStorage.removeItem("nexuschat_v2_user");
         localStorage.removeItem("nexuschat_current_user");
         location.reload();
       };
+      $("logoutBtn").onclick = doLogout;
+      $("suspendLogoutBtn").onclick = doLogout;
 
+      // Owner Modal
+      $("openOwnerPanelBtn").onclick = () => {
+        if (state.user?.role !== "owner") return;
+        switchOwnerTab("badges");
+        els.ownerModal.classList.add("open");
+      };
+      $("closeOwnerBtn").onclick = () => els.ownerModal.classList.remove("open");
+
+      document.querySelectorAll(".owner-tab-btn").forEach((btn) => {
+        btn.onclick = () => switchOwnerTab(btn.dataset.otab);
+      });
+
+      $("applyBadgeBtn").onclick = () => ownerAssignBadge(false);
+      $("resetBadgeBtn").onclick = () => ownerAssignBadge(true);
+      $("applySuspendBtn").onclick = ownerSuspendUser;
+      $("sendWarnBtn").onclick = ownerSendWarning;
+      $("refreshLogsBtn").onclick = ownerLoadModLogs;
+
+      // Color Picker & Auth Modal
       let selectedColor = AVATAR_COLORS[0];
       AVATAR_COLORS.forEach((col, i) => {
         const sw = document.createElement("div");
@@ -1954,6 +2779,11 @@
       };
 
       $("saveProfileBtn").onclick = () => handleAuthSubmit(selectedColor);
+
+      // Refresh relative timestamps every 30 seconds
+      setInterval(() => {
+        if (state.messages.length > 0) renderMessages();
+      }, 30000);
     }
 
     async function bootApp() {
@@ -1965,22 +2795,38 @@
         });
       }
 
-      if (isSupabaseConfigured && sb) {
-        els.connectionBadge.textContent = "LIVE CLOUD";
+      if (sb) {
+        els.connectionBadge.textContent = "LIVE v2";
         els.connectionBadge.classList.add("live");
-        els.backendInfoBox.innerHTML = "✅ <b>Supabase Connected:</b> Live real-time cloud sync is active.";
       } else {
         els.connectionBadge.textContent = "OFFLINE";
       }
 
       setupEventListeners();
 
-      const savedUser = localStorage.getItem("nexuschat_current_user");
-      if (savedUser) {
-        state.user = JSON.parse(savedUser);
-        updateProfileUI();
+      // Migrate v1 user session seamlessly if present
+      const savedV2 = localStorage.getItem("nexuschat_v2_user");
+      const savedV1 = localStorage.getItem("nexuschat_current_user");
+
+      if (savedV2) {
+        state.user = JSON.parse(savedV2);
+      } else if (savedV1) {
+        const old = JSON.parse(savedV1);
+        state.user = {
+          displayName: old.displayName,
+          username: old.username,
+          color: old.color || "#6366f1",
+          passHash: null,
+          age: null,
+          role: old.username === "ryzox" ? "owner" : "user"
+        };
+        localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
+      }
+
+      if (state.user) {
+        await syncMyAccountFromServer();
         await loadAllData();
-        await loadRoomMessages("world");
+        selectDefaultLobbyForAge();
       } else {
         setAuthModalMode("create");
         els.profileModal.classList.add("open");
