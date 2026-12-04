@@ -1078,6 +1078,25 @@
     @keyframes skelShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     .msg-edited { opacity: .7; font-style: italic; }
     @media (max-width: 768px) { .icon-btn { min-width: 40px; min-height: 40px; } .btn-sm { min-height: 36px; padding: 6px 12px; } .sheet-btn { min-height: 48px; } }
+
+    .top-actions { display: flex; gap: 5px; align-items: center; min-width: 0; max-width: 60%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; flex-shrink: 1; }
+    .top-actions::-webkit-scrollbar { display: none; }
+    .top-actions > * { flex-shrink: 0; }
+    .sidebar-top { gap: 8px; }
+    .sidebar-top .brand { min-width: 0; flex-shrink: 1; }
+    .sidebar-top .brand span { white-space: nowrap; }
+    .tnc-backdrop.open { display: flex; align-items: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .tnc-card { margin: auto; max-height: calc(100dvh - 28px); overflow-y: auto; }
+    .tnc-actions button { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 14px; line-height: 1.2; }
+    .tnc-status { font-size: 12.5px; font-weight: 700; color: var(--success); margin-top: 6px; }
+
+    .pv-avatar { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; font-size: 44px; font-weight: 800; margin: 0 auto 10px; background-size: cover; background-position: center; color: #fff; flex-shrink: 0; }
+    .pv-avatar.sm { width: 56px; height: 56px; font-size: 22px; margin: 0; }
+    .avatar.sm, .msg-sender-name { cursor: pointer; }
+    .mention { color: var(--accent); font-weight: 800; }
+    .mention-me { background: var(--accent-soft); border-radius: 4px; padding: 0 3px; }
+    #profileViewModal .modal-card { text-align: center; }
+    #profileViewModal .pv-btn { min-height: 46px; border-radius: 10px; font-weight: 800; width: 100%; }
   </style>
 </head>
 <body>
@@ -1126,7 +1145,7 @@
           <span>NexusChat</span>
           <span class="mode-pill" id="connectionBadge">CONNECTING</span>
         </div>
-        <div style="display:flex; gap:5px; align-items:center;">
+        <div class="top-actions">
           <button class="owner-top-btn" id="openOwnerPanelBtn">👑 Owner</button>
           <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔔</button>
           <button class="icon-btn" id="openTncBtn" title="Terms & Conditions">📜</button>
@@ -1255,6 +1274,23 @@
       <div class="form-group" id="avatarColorGroup">
         <label>Avatar Color</label>
         <div class="avatar-picker" id="colorPicker"></div>
+      </div>
+
+      <div id="editExtras" style="display:none;">
+        <div class="form-group">
+          <label>Profile Picture (auto-cropped to 512x512)</label>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="pv-avatar sm" id="editAvatarPreview"></div>
+            <div style="flex:1; min-width:0;">
+              <input type="file" id="avatarFileInput" accept="image/*" style="max-width:100%; min-height:40px; font-size:12px;" />
+              <div id="avatarInfo" style="font-size:11px; color:var(--text-secondary); margin-top:3px;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Bio (max 150 characters)</label>
+          <textarea class="form-control" id="inputBio" rows="3" maxlength="150" placeholder="Tell something about you..."></textarea>
+        </div>
       </div>
 
       <label class="tnc-check" id="authTncRow"><input type="checkbox" id="authTncCheck" /> <span>I agree to the <button type="button" class="tnc-link" id="authTncLink">Terms &amp; Conditions</button></span></label>
@@ -1448,6 +1484,18 @@
     </div>
   </div>
 
+  <!-- PROFILE VIEW MODAL -->
+  <div class="modal-backdrop" id="profileViewModal">
+    <div class="modal-card">
+      <div class="pv-avatar" id="pvAvatar"></div>
+      <h3 id="pvName"></h3>
+      <div id="pvHandle" style="font-size:13px; color:var(--text-secondary); margin-bottom:6px;"></div>
+      <div id="pvBadge" style="margin-bottom:10px;"></div>
+      <p id="pvBio" style="white-space:pre-wrap; word-break:break-word;"></p>
+      <div id="pvActions" style="display:grid; gap:8px;"></div>
+    </div>
+  </div>
+
   <!-- TERMS & CONDITIONS MODAL (z-index 9999, above everything) -->
   <div class="tnc-backdrop" id="tncModal" role="dialog" aria-modal="true" aria-labelledby="tncTitle">
     <div class="tnc-card">
@@ -1464,7 +1512,8 @@
           <li><b>Changes:</b> Rules may change. Continuing to use the app means you accept the latest version.</li>
         </ol>
       </div>
-      <label class="tnc-check"><input type="checkbox" id="tncAgreeCheck" /> <span>I have read and accept the Terms &amp; Conditions</span></label>
+      <div class="tnc-status" id="tncStatus"></div>
+      <label class="tnc-check" id="tncAgreeRow"><input type="checkbox" id="tncAgreeCheck" /> <span>I have read and accept the Terms &amp; Conditions</span></label>
       <div class="tnc-actions">
         <button class="btn-primary" id="tncAcceptBtn" disabled>Accept &amp; Continue</button>
         <button class="btn-danger" id="tncCloseBtn" style="display:none;">Close</button>
@@ -1743,6 +1792,7 @@
       $("ageGroup").style.display = mode === "create" ? "block" : "none";
       $("passwordGroup").style.display = isEdit ? "none" : "block";
       $("inputUsername").disabled = isEdit;
+      $("editExtras").style.display = isEdit ? "block" : "none";
       $("authTncRow").style.display = isEdit ? "none" : "flex";
 
       if (isEdit) {
@@ -1780,6 +1830,7 @@
         state.user.color = selectedColor;
         localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
         await sb.from("profiles").update({ display_name: dName }).eq("username", state.user.username);
+        if (!(await saveProfileExtras())) return;
         updateProfileUI();
         els.profileModal.classList.remove("open");
         showToast("Profile updated!", "var(--success)");
@@ -2111,6 +2162,7 @@
         showToast("Message blocked (check suspension or connection).", "var(--danger)");
         return;
       }
+      notifyMentions(rawText);
 
       if (data && data.room_id === state.activeRoom.id) {
         if (!state.messages.some((m) => m.id === data.id)) {
@@ -2412,6 +2464,11 @@
       els.myDisplayName.textContent = state.user.displayName;
       els.myUsernameHandle.textContent = `@${state.user.username} ${state.user.age ? `• ${state.user.age} yrs` : "• Age not set"}`;
       els.myAvatar.style.background = state.user.color;
+      const myUrl = getAvatarURL(state.user.username);
+      els.myAvatar.style.backgroundImage = myUrl ? `url('${myUrl}')` : "";
+      els.myAvatar.style.backgroundSize = "cover";
+      els.myAvatar.style.backgroundPosition = "center";
+      els.myAvatar.style.color = myUrl ? "transparent" : "";
       els.myAvatar.childNodes[0].nodeValue = state.user.displayName.charAt(0).toUpperCase();
 
       const badgeText = isOwner ? "Owner" : (srv?.badge_text || "Member");
@@ -2617,7 +2674,7 @@
           card.className = "request-card";
           card.innerHTML = `
             <div style="display:flex; align-items:center; gap:9px; min-width:0;">
-              <div class="avatar sm" style="background:#6366f1;">${u.username.charAt(0).toUpperCase()}</div>
+              <div class="avatar sm" style="background:#6366f1;${avatarCss(u.username)}">${u.username.charAt(0).toUpperCase()}</div>
               <div style="min-width:0;">
                 <div style="display:flex; align-items:center; gap:5px;">
                   <span class="profile-name">@${escapeHTML(u.username)}</span>
@@ -2629,6 +2686,7 @@
             <button class="btn-primary btn-sm">Add</button>
           `;
           card.querySelector("button").onclick = () => sendFriendRequest(u.username);
+          card.querySelector(".avatar").onclick = () => openProfileView(u.username);
           els.sidebarList.appendChild(card);
         });
       } else if (state.activeTab === "requests") {
@@ -2761,7 +2819,7 @@
           ${
             !isOut
               ? !isGrouped
-                ? `<div class="avatar sm" style="background:${avatarBg};">${avatarLetter}</div>`
+                ? `<div class="avatar sm" style="background:${avatarBg};${avatarCss(msg.sender)}">${avatarLetter}</div>`
                 : `<div class="avatar-spacer"></div>`
               : ""
           }
@@ -2776,7 +2834,7 @@
             }
             <div class="msg-bubble">
               ${quoteHTML}
-              <div class="msg-text">${displayBody}</div>
+              <div class="msg-text">${highlightMentions(displayBody)}</div>
               <div class="msg-footer">
                 <span>${formatRelativeTime(msg.created_at)}${msg.edited ? ' <span class="msg-edited">• edited</span>' : ""}</span>
                 ${isOut ? "<span>✓✓</span>" : ""}
@@ -2805,7 +2863,9 @@
 
         const senderEl = row.querySelector(".msg-sender-name");
         if (senderEl && !isOut) {
-          senderEl.onclick = () => sendFriendRequest(msg.sender);
+          senderEl.onclick = () => openProfileView(msg.sender);
+          const avEl = row.querySelector(".avatar.sm");
+          if (avEl) avEl.onclick = () => openProfileView(msg.sender);
         }
 
         els.messagesArea.appendChild(row);
@@ -3081,7 +3141,12 @@
       $("authTncCheck").checked = ok;
       $("tncAgreeCheck").checked = ok;
       $("tncAcceptBtn").disabled = !ok && !$("tncAgreeCheck").checked;
-      $("tncCloseBtn").style.display = ok ? "inline-flex" : "none";
+      $("tncAgreeRow").style.display = ok ? "none" : "flex";
+      $("tncAcceptBtn").style.display = ok ? "none" : "flex";
+      $("tncCloseBtn").style.display = ok ? "flex" : "none";
+      let when = "";
+      try { when = new Date(JSON.parse(localStorage.getItem(TNC_KEY)).at).toLocaleDateString(); } catch (e) {}
+      $("tncStatus").textContent = ok ? "✅ You accepted these terms" + (when ? " on " + when : "") : "";
     }
 
     function openTnc() {
@@ -3160,6 +3225,157 @@
       };
     }
 
+    /* ==========================================================================
+       12. PHASE 1: PROFILE PICTURES, PROFILE POPUP, BIO, @MENTIONS
+       ========================================================================== */
+    let pendingAvatarBlob = null;
+
+    function getAvatarURL(username) {
+      const u = state.profilesMap[username]?.avatar_url;
+      return u && u.includes("/storage/v1/object/public/avatars/") ? u.replace(/["'()\s]/g, "") : "";
+    }
+
+    function avatarCss(username) {
+      const u = getAvatarURL(username);
+      return u ? `background-image:url('${u}');background-size:cover;background-position:center;color:transparent;` : "";
+    }
+
+    function paintAvatarEl(el, username, color) {
+      const u = getAvatarURL(username);
+      el.style.background = color || "#6366f1";
+      el.style.backgroundImage = u ? `url('${u}')` : "";
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+      el.textContent = u ? "" : username.charAt(0).toUpperCase();
+    }
+
+    function highlightMentions(escapedText) {
+      return escapedText.replace(/@([a-z0-9_]{3,20})/gi, (m, name) =>
+        `<span class="mention ${state.user && name.toLowerCase() === state.user.username ? "mention-me" : ""}">${m}</span>`);
+    }
+
+    function notifyMentions(text) {
+      if (!sb || !state.user || state.activeRoom.type !== "world") return;
+      const names = [...new Set((text.toLowerCase().match(/@([a-z0-9_]{3,20})/g) || []).map((x) => x.slice(1)))]
+        .filter((n) => n !== state.user.username && state.profilesMap[n]).slice(0, 3);
+      names.forEach((n) => sb.rpc("notify_mention", {
+        p_from: state.user.username, p_pass_hash: state.user.passHash || "",
+        p_to: n, p_room_id: state.activeRoom.id, p_snippet: text.slice(0, 80)
+      }));
+    }
+
+    function processAvatarFile(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const side = Math.min(img.width, img.height);
+          const c = document.createElement("canvas");
+          c.width = c.height = 512;
+          c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
+          URL.revokeObjectURL(url);
+          const enc = (q) => new Promise((r) => c.toBlob(r, "image/jpeg", q));
+          enc(0.86).then(async (b) => resolve(b.size > 190000 ? await enc(0.7) : b));
+        };
+        img.onerror = () => reject(new Error("Could not read this image"));
+        img.src = url;
+      });
+    }
+
+    async function saveProfileExtras() {
+      const bio = $("inputBio").value.trim().slice(0, 150);
+      if (bio && containsSensitiveWord(bio)) { showToast("Your bio has a restricted word.", "var(--danger)"); return false; }
+      let url = null;
+      if (pendingAvatarBlob) {
+        const path = `${state.user.username}/${Date.now()}.jpg`;
+        const up = await sb.storage.from("avatars").upload(path, pendingAvatarBlob, { contentType: "image/jpeg", cacheControl: "31536000" });
+        if (up.error) { showToast("Photo upload failed: " + up.error.message, "var(--danger)"); return false; }
+        url = sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      }
+      const { data, error } = await sb.rpc("set_profile", {
+        p_username: state.user.username, p_pass_hash: state.user.passHash || "", p_bio: bio, p_avatar_url: url
+      });
+      if (error || data !== "OK") { showToast("Profile save failed: " + (data || error?.message), "var(--danger)"); return false; }
+      pendingAvatarBlob = null;
+      await loadAllData();
+      return true;
+    }
+
+    function openProfileView(username) {
+      const prof = state.profilesMap[username];
+      if (!prof) return showToast("Profile not found.", "var(--warning)");
+      const me = state.user.username;
+      paintAvatarEl($("pvAvatar"), username, username === me ? state.user.color : "#3b82f6");
+      $("pvName").textContent = prof.display_name || username;
+      $("pvHandle").textContent = "@" + username;
+      $("pvBadge").innerHTML = renderBadgeHTML(username);
+      $("pvBio").textContent = prof.bio || "No bio yet.";
+
+      const box = $("pvActions");
+      box.innerHTML = "";
+      const addBtn = (label, cls, fn, disabled) => {
+        const b = document.createElement("button");
+        b.className = "pv-btn " + cls;
+        b.textContent = label;
+        b.disabled = !!disabled;
+        b.onclick = fn;
+        box.appendChild(b);
+      };
+      if (username === me) {
+        addBtn("✏️ Edit Profile", "btn-primary", () => { closePV(); $("editProfileBtn").click(); });
+      } else {
+        const rel = state.requests.find((r) => (r.from_user === me && r.to_user === username) || (r.from_user === username && r.to_user === me));
+        if (!rel) addBtn("➕ Send Friend Request", "btn-primary", async () => { await sendFriendRequest(username); openProfileView(username); });
+        else if (rel.status === "accepted") addBtn("💬 Message", "btn-primary", () => {
+          closePV();
+          switchRoom({ id: getPrivateRoomId(me, username), type: "private", title: "@" + username, subtitle: "Private Chat • End-to-end room", avatarText: username.charAt(0).toUpperCase(), avatarColor: "#3b82f6", peerUsername: username });
+        });
+        else if (rel.to_user === me) addBtn("✅ Accept Friend Request", "btn-primary", async () => { await respondToRequest(rel.id, "accepted"); openProfileView(username); });
+        else addBtn("⏳ Request Pending", "btn-sm", null, true);
+        if (state.user.role === "owner" && prof.avatar_url) addBtn("🗑️ Remove Photo (Owner)", "btn-danger", async () => {
+          const { data, error } = await sb.rpc("owner_remove_avatar", { p_owner: me, p_pass_hash: state.user.passHash || "", p_target: username });
+          if (error || data !== "OK") return showToast("Failed: " + (data || error?.message), "var(--danger)");
+          await loadAllData();
+          openProfileView(username);
+          showToast("Photo removed.", "var(--success)");
+        });
+      }
+      addBtn("Close", "btn-sm", closePV);
+      $("profileViewModal").classList.add("open");
+    }
+
+    function closePV() { $("profileViewModal").classList.remove("open"); }
+
+    function initPhase1() {
+      $("profileViewModal").onclick = (e) => { if (e.target.id === "profileViewModal") closePV(); };
+      els.myAvatar.style.cursor = "pointer";
+      els.myAvatar.onclick = () => state.user && openProfileView(state.user.username);
+
+      const oldEdit = $("editProfileBtn").onclick;
+      $("editProfileBtn").onclick = () => {
+        oldEdit();
+        pendingAvatarBlob = null;
+        $("avatarFileInput").value = "";
+        $("avatarInfo").textContent = "JPG, PNG or WEBP. Saved as a 512x512 image.";
+        $("inputBio").value = state.profilesMap[state.user.username]?.bio || "";
+        paintAvatarEl($("editAvatarPreview"), state.user.username, state.user.color);
+      };
+
+      $("avatarFileInput").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (!f.type.startsWith("image/")) return showToast("Please choose an image file.", "var(--warning)");
+        if (f.size > 12 * 1024 * 1024) return showToast("Image too large (max 12 MB).", "var(--warning)");
+        try {
+          pendingAvatarBlob = await processAvatarFile(f);
+          const prev = $("editAvatarPreview");
+          prev.textContent = "";
+          prev.style.backgroundImage = `url('${URL.createObjectURL(pendingAvatarBlob)}')`;
+          $("avatarInfo").textContent = `Ready: 512x512 • ${Math.round(pendingAvatarBlob.size / 1024)} KB. Tap Save Changes.`;
+        } catch (err) { showToast(err.message, "var(--danger)"); }
+      };
+    }
+
     async function bootApp() {
       const savedTheme = localStorage.getItem("nexuschat_theme");
       if (savedTheme) {
@@ -3178,6 +3394,7 @@
 
       setupEventListeners();
       initUpgrades();
+      initPhase1();
 
       // Migrate v1 user session seamlessly if present
       const savedV2 = localStorage.getItem("nexuschat_v2_user");
