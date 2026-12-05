@@ -2292,7 +2292,8 @@
         .single();
 
       if (error) {
-        showToast("Message blocked (check suspension or connection).", "var(--danger)");
+        console.error("Send failed:", error);
+        showToast("Message not sent: " + (error.message || "unknown error"), "var(--danger)");
         return;
       }
       notifyMentions(rawText);
@@ -4081,6 +4082,68 @@
       $("staffApplyModal").onclick = (e) => { if (e.target.id === "staffApplyModal") $("staffApplyModal").classList.remove("open"); };
     }
 
+    /* ==========================================================================
+       17. SYNC FIXES: AUTO-REFRESH PROFILES/ROLES, NEW-VERSION BANNER
+       ========================================================================== */
+    const APP_BUILD = "2026-12-05-r2";
+    const SYNC_FIELDS = ["role", "staff_title", "staff_title_on", "staff_bubble_on", "staff_frame_on", "frame", "name_style", "bubble_style", "avatar_url", "badge_text", "bio", "display_name"];
+
+    function applyComposerLock() {
+      if (!state.user || !state.activeRoom) return;
+      const locked = state.activeRoom.id === "staff_hub" && !isTeam();
+      els.messageInput.disabled = locked;
+      els.messageInput.placeholder = locked ? "Only staff and the Owner can write here" : "Message...";
+    }
+
+    const _loadAllData = loadAllData;
+    loadAllData = async function () {
+      await _loadAllData();
+      const me = state.user && state.profilesMap[state.user.username];
+      if (me) state.user.role = me.role || state.user.role;
+      applyComposerLock();
+    };
+
+    async function quietRefresh() {
+      if (!sb || !state.user || document.hidden) return;
+      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(200);
+      if (!data) return;
+      const sig = (p) => SYNC_FIELDS.map((k) => p[k]).join("|");
+      const changed = data.length !== state.profilesList.length || data.some((p) => { const o = state.profilesMap[p.username]; return !o || sig(o) !== sig(p); });
+      if (!changed) return;
+      state.profilesList = data;
+      state.profilesMap = {};
+      data.forEach((p) => (state.profilesMap[p.username] = p));
+      const me = state.profilesMap[state.user.username];
+      if (me) { state.user.role = me.role || state.user.role; checkSuspensionStatus(me); }
+      updateProfileUI();
+      renderSidebar();
+      renderMessages();
+      applyComposerLock();
+    }
+
+    let verBanner = null;
+    async function checkNewVersion() {
+      try {
+        const r = await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" });
+        const m = (await r.text()).match(/const APP_BUILD = "([^"]+)"/);
+        if (m && m[1] !== APP_BUILD && !verBanner) {
+          verBanner = document.createElement("div");
+          verBanner.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9990;background:#6366f1;color:#fff;text-align:center;font-weight:800;cursor:pointer;padding:12px;padding-top:calc(12px + env(safe-area-inset-top, 0px));";
+          verBanner.textContent = "🔄 New version available. Tap to update";
+          verBanner.onclick = () => location.replace(location.pathname + "?v=" + Date.now());
+          document.body.appendChild(verBanner);
+        }
+      } catch (e) {}
+    }
+
+    function initPhase6() {
+      setInterval(quietRefresh, 20000);
+      setInterval(checkNewVersion, 180000);
+      setTimeout(checkNewVersion, 15000);
+      window.addEventListener("focus", quietRefresh);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) { quietRefresh(); checkNewVersion(); } });
+    }
+
     async function bootApp() {
       const savedTheme = localStorage.getItem("nexuschat_theme");
       if (savedTheme) {
@@ -4104,6 +4167,7 @@
       initPhase3();
       initPhase4();
       initPhase5();
+      initPhase6();
 
       // Migrate v1 user session seamlessly if present
       const savedV2 = localStorage.getItem("nexuschat_v2_user");
