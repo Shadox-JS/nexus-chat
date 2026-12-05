@@ -1153,6 +1153,11 @@
     .msg-bubble.bubble-neon { background: #0b1220 !important; border: 1px solid #22d3ee !important; box-shadow: 0 0 12px rgba(34,211,238,.45); color: #e6fbff; }
     .msg-bubble.bubble-ocean { background: linear-gradient(135deg, #0c4a6e, #0369a1) !important; border: 1px solid #38bdf8 !important; color: #fff; }
     .msg-bubble.bubble-gold { background: linear-gradient(135deg, #f5c542, #b8860b) !important; border: 1px solid #fde68a !important; color: #2a1d00; }
+
+    .newmsg-btn { position: sticky; bottom: 10px; display: block; width: fit-content; margin: 0 auto; background: var(--accent); color: #fff; border: 0; border-radius: 20px; padding: 9px 18px; min-height: 40px; font-weight: 800; box-shadow: 0 4px 16px rgba(0,0,0,.45); cursor: pointer; z-index: 5; }
+    .typing-bar { display: none; padding: 2px 16px 5px; font-size: 12px; color: var(--text-secondary); font-style: italic; }
+    .empty-lobby { margin: auto; text-align: center; color: var(--text-secondary); padding: 30px; font-size: 14px; }
+    .welcome-line { text-align: left; font-size: 14px; margin: 12px 0; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -1204,6 +1209,7 @@
         <div class="top-actions">
           <button class="owner-top-btn" id="openOwnerPanelBtn">👑 Owner</button>
           <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔔</button>
+          <button class="icon-btn" id="inviteBtn" title="Invite friends">🔗</button>
           <button class="icon-btn" id="starsBtn" title="My Stars" style="width:auto; padding:0 10px; font-weight:800;">⭐ <span id="starsCount">0</span></button>
           <button class="icon-btn" id="openTncBtn" title="Terms & Conditions">📜</button>
           <button class="icon-btn" id="openSettingsBtn" title="Settings & Age">⚙️</button>
@@ -1539,6 +1545,17 @@
           ⏳ Save Mailbox Countdown
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- WELCOME MODAL -->
+  <div class="modal-backdrop" id="welcomeModal">
+    <div class="modal-card" style="text-align:center;">
+      <h3>Welcome to NexusChat 👋</h3>
+      <div class="welcome-line">💬 <b>Lobbies:</b> your age decides your lobby (-18 Safe or 18+). Add friends for private DMs.</div>
+      <div class="welcome-line">⭐ <b>Stars:</b> earn up to 50 a day by chatting, then spend them in the Shop.</div>
+      <div class="welcome-line">🎨 <b>Customize:</b> frames, chat bubbles, name colors and your own badge.</div>
+      <button class="btn-primary" id="welcomeOk" style="width:100%; min-height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center;">Got it, let's chat</button>
     </div>
   </div>
 
@@ -3670,13 +3687,14 @@
     function renderShop() {
       const me = state.profilesMap[state.user.username] || {};
       const owner = state.user.role === "owner";
-      const tabs = ["frame", "name", "bubble", "badge"].concat(owner ? ["requests"] : []);
-      const label = { frame: "🖼️ Frames", name: "🎨 Names", bubble: "💬 Bubbles", badge: "🏷️ Badge", requests: "📨 Requests" };
+      const tabs = ["frame", "name", "bubble", "badge"].concat(owner ? ["requests", "gift"] : []);
+      const label = { frame: "🖼️ Frames", name: "🎨 Names", bubble: "💬 Bubbles", badge: "🏷️ Badge", requests: "📨 Requests", gift: "🎁 Gift" };
       $("shopStars").textContent = (starInfo ? starInfo.stars : 0) + " ⭐";
       $("shopTabs").innerHTML = tabs.map((t) => `<button class="btn-sm ${t === shopTab ? "btn-primary" : ""}" data-t="${t}">${label[t]}</button>`).join("");
       $("shopTabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { shopTab = b.dataset.t; renderShop(); }));
       const body = $("shopBody");
       if (shopTab === "requests") return loadRequests();
+      if (shopTab === "gift") return renderGift();
       if (shopTab === "badge") {
         body.innerHTML = `<p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">Request a custom badge or title for <b>1000 ⭐</b>. The Owner reviews it. If rejected, your stars come back.</p><input class="form-control" id="badgeInput" maxlength="20" placeholder="Your badge text (2-20 characters)" /><button class="btn-primary" id="badgeBtn" style="width:100%;min-height:46px;margin-top:10px;border-radius:10px;">Request Badge (1000 ⭐)</button>`;
         $("badgeBtn").onclick = requestBadge;
@@ -3685,7 +3703,7 @@
       const cur = { frame: me.frame, name: me.name_style, bubble: me.bubble_style }[shopTab];
       const stars = starInfo ? starInfo.stars : 0;
       body.innerHTML = shopData.items.filter((i) => i.kind === shopTab).map((i) => {
-        const owned = shopData.owned.includes(i.id), on = cur === i.style_key;
+        const owned = owner || shopData.owned.includes(i.id), on = cur === i.style_key;
         const btn = !owned ? `<button class="btn-primary" data-buy="${i.id}" ${stars < i.price ? "disabled" : ""}>${i.price} ⭐</button>` : `<button class="${on ? "" : "btn-primary"}" data-eq="${i.id}">${on ? "Unequip" : "Equip"}</button>`;
         return `<div class="shop-item"><div class="shop-prev">${shopPreview(i.kind, i.style_key)}</div><div style="flex:1;min-width:0;font-weight:700;">${escapeHTML(i.label)}</div>${btn}</div>`;
       }).join("") || '<p style="color:var(--text-secondary);">No items here yet.</p>';
@@ -3771,6 +3789,142 @@
       initEditSync();
     }
 
+    /* ==========================================================================
+       15. SMALL UPDATES: INVITE, OWNER GIFTS, WELCOME, NEW-MESSAGES BUTTON, TYPING
+       ========================================================================== */
+    async function inviteFriends() {
+      const url = "https://shadox-js.github.io/nexus-chat/";
+      const text = "Join me on NexusChat: live lobbies, stars and custom frames!";
+      try {
+        if (navigator.share) { await navigator.share({ title: "NexusChat", text, url }); return; }
+        await navigator.clipboard.writeText(text + " " + url);
+        showToast("Invite link copied! 🔗", "var(--success)");
+      } catch (e) {
+        if (!e || e.name !== "AbortError") showToast("Share this link: " + url, "var(--warning)");
+      }
+    }
+    inviteFriends = guarded("invite", inviteFriends, 1200);
+
+    function renderGift() {
+      const opts = shopData.items.map((i) => `<option value="${i.id}">${escapeHTML(i.label)}</option>`).join("");
+      $("shopBody").innerHTML = `<input class="form-control" id="giftUser" placeholder="username (without @)" style="margin-bottom:8px;" />
+        <div style="display:flex; gap:6px; margin-bottom:10px;"><input class="form-control" id="giftAmt" type="number" min="1" max="100000" placeholder="Stars" style="flex:1;" /><button class="btn-primary" id="giftGive">Give</button><button class="btn-danger" id="giftTake">Take</button></div>
+        <div style="display:flex; gap:6px;"><select class="form-control" id="giftItem" style="flex:1;">${opts}</select><button class="btn-primary" id="giftItemBtn">Gift item</button></div>`;
+      $("giftGive").onclick = () => giftStars(1);
+      $("giftTake").onclick = () => giftStars(-1);
+      $("giftItemBtn").onclick = giftItem;
+    }
+
+    async function giftStars(sign) {
+      const u = $("giftUser").value.trim().toLowerCase().replace(/^@/, "");
+      const n = parseInt($("giftAmt").value, 10);
+      if (!u || !state.profilesMap[u]) return showToast("User not found.", "var(--warning)");
+      if (!n || n < 1 || n > 100000) return showToast("Enter stars between 1 and 100000.", "var(--warning)");
+      const { data, error } = await sb.rpc("owner_give_stars", { p_owner: state.user.username, p_pass_hash: state.user.passHash || "", p_target: u, p_amount: n * sign });
+      if (error || data !== "OK") return showToast("Failed: " + (data || error?.message), "var(--danger)");
+      showToast(`${sign > 0 ? "Gave" : "Took"} ${n} ⭐ ${sign > 0 ? "to" : "from"} @${u}`, "var(--success)");
+    }
+    giftStars = guarded("gstars", giftStars, 800);
+
+    async function giftItem() {
+      const u = $("giftUser").value.trim().toLowerCase().replace(/^@/, "");
+      if (!u || !state.profilesMap[u]) return showToast("User not found.", "var(--warning)");
+      const { data, error } = await sb.rpc("owner_gift_item", { p_owner: state.user.username, p_pass_hash: state.user.passHash || "", p_target: u, p_item: $("giftItem").value });
+      if (error || data !== "OK") return showToast("Failed: " + (data || error?.message), "var(--danger)");
+      showToast("Gift sent 🎁", "var(--success)");
+    }
+    giftItem = guarded("gitem", giftItem, 800);
+
+    // keep reading position + "N new messages" button + empty lobby text
+    const _renderMessages = renderMessages;
+    let lastCount = 0, lastRoom = null, unseen = 0, forceBottom = false;
+    renderMessages = function () {
+      const a = els.messagesArea;
+      const room = state.activeRoom && state.activeRoom.id;
+      const near = a.scrollHeight - a.scrollTop - a.clientHeight < 140;
+      const top = a.scrollTop, before = lastCount;
+      _renderMessages();
+      const n = state.messages.length;
+      if (!n) a.innerHTML = '<div class="empty-lobby">No messages yet.<br>Be the first to say hi 👋</div>';
+      if (room === lastRoom && before > 0 && !near && !forceBottom) {
+        a.scrollTop = top;
+        if (n > before) unseen += n - before;
+      } else unseen = 0;
+      lastRoom = room;
+      lastCount = n;
+      a.querySelectorAll(".newmsg-btn").forEach((b) => b.remove());
+      if (unseen > 0) {
+        const b = document.createElement("button");
+        b.className = "newmsg-btn";
+        b.textContent = `${unseen} new message${unseen > 1 ? "s" : ""} ↓`;
+        b.onclick = () => { a.scrollTop = a.scrollHeight; unseen = 0; b.remove(); };
+        a.appendChild(b);
+      }
+    };
+    const _sendWrapped = sendChatMessage;
+    sendChatMessage = async function () {
+      forceBottom = true;
+      try { return await _sendWrapped.apply(this, arguments); } finally { setTimeout(() => (forceBottom = false), 1500); }
+    };
+
+    // typing indicator (one small broadcast channel per room)
+    let typCh = null, typRoom = null, typTimers = {}, lastTypeSent = 0;
+    function renderTyping() {
+      const now = Date.now(), bar = $("typingBar");
+      const names = Object.keys(typTimers).filter((u) => typTimers[u] > now);
+      if (!names.length) { bar.style.display = "none"; return; }
+      bar.textContent = names.slice(0, 2).map((u) => "@" + u).join(" and ") + (names.length > 2 ? " and others" : "") + (names.length === 1 ? " is typing..." : " are typing...");
+      bar.style.display = "block";
+    }
+
+    function initPhase4() {
+      $("inviteBtn").onclick = inviteFriends;
+
+      const WK = "nexuschat_welcome_v1";
+      $("welcomeOk").onclick = () => { try { localStorage.setItem(WK, "1"); } catch (e) {} $("welcomeModal").classList.remove("open"); };
+      const wt = setInterval(() => {
+        let seen = false;
+        try { seen = !!localStorage.getItem(WK); } catch (e) {}
+        if (seen) return clearInterval(wt);
+        if (state.user && isTncAccepted()) { $("welcomeModal").classList.add("open"); clearInterval(wt); }
+      }, 2000);
+
+      els.messagesArea.addEventListener("scroll", () => {
+        const a = els.messagesArea;
+        if (unseen > 0 && a.scrollHeight - a.scrollTop - a.clientHeight < 60) {
+          unseen = 0;
+          a.querySelectorAll(".newmsg-btn").forEach((b) => b.remove());
+        }
+      });
+
+      const bar = document.createElement("div");
+      bar.id = "typingBar";
+      bar.className = "typing-bar";
+      els.messagesArea.insertAdjacentElement("afterend", bar);
+      els.messageInput.addEventListener("input", () => {
+        const now = Date.now();
+        if (!typCh || !state.user || !state.activeRoom || now - lastTypeSent < 2000 || !els.messageInput.value.trim()) return;
+        lastTypeSent = now;
+        typCh.send({ type: "broadcast", event: "typing", payload: { user: state.user.username } });
+      });
+      setInterval(() => {
+        const id = state.activeRoom && state.activeRoom.id;
+        if (id !== typRoom && sb) {
+          if (typCh) sb.removeChannel(typCh);
+          typRoom = id;
+          typTimers = {};
+          typCh = null;
+          renderTyping();
+          if (id) typCh = sb.channel("typing-" + id).on("broadcast", { event: "typing" }, ({ payload }) => {
+            if (!state.user || payload.user === state.user.username) return;
+            typTimers[payload.user] = Date.now() + 3500;
+            renderTyping();
+            setTimeout(renderTyping, 3700);
+          }).subscribe();
+        }
+      }, 800);
+    }
+
     async function bootApp() {
       const savedTheme = localStorage.getItem("nexuschat_theme");
       if (savedTheme) {
@@ -3792,6 +3946,7 @@
       initPhase1();
       initPhase2();
       initPhase3();
+      initPhase4();
 
       // Migrate v1 user session seamlessly if present
       const savedV2 = localStorage.getItem("nexuschat_v2_user");
