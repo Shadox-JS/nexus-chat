@@ -1158,6 +1158,13 @@
     .typing-bar { display: none; padding: 2px 16px 5px; font-size: 12px; color: var(--text-secondary); font-style: italic; }
     .empty-lobby { margin: auto; text-align: center; color: var(--text-secondary); padding: 30px; font-size: 14px; }
     .welcome-line { text-align: left; font-size: 14px; margin: 12px 0; line-height: 1.5; }
+
+    .msg-bubble.bubble-staff { background: linear-gradient(135deg, #6b4a00, #d4a017 50%, #7a5500) !important; border: 1px solid #ffe27a !important; box-shadow: 0 0 14px rgba(255,200,60,.45); position: relative; overflow: hidden; color: #fff8e1; }
+    .msg-bubble.bubble-staff::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); animation: cobraSweep 2.6s ease-in-out infinite; pointer-events: none; }
+    .msg-bubble.bubble-staff > * { position: relative; z-index: 1; }
+    .staff-chip { background: linear-gradient(135deg, #f5c542, #b8860b); color: #2a1d00; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; letter-spacing: .4px; }
+    @keyframes goldGlow { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255,200,60,.6)); } 50% { filter: drop-shadow(0 0 9px rgba(255,220,100,.95)); } }
+    #staffApplyModal .form-control { margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -1545,6 +1552,21 @@
           ⏳ Save Mailbox Countdown
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- STAFF APPLY MODAL -->
+  <div class="modal-backdrop" id="staffApplyModal">
+    <div class="modal-card" style="max-height:calc(100dvh - 40px); overflow-y:auto;">
+      <h3>👮 Apply for Staff</h3>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin:6px 0 10px;">The Owner reviews every application. After a rejection you can apply again in 3 days.</p>
+      <input class="form-control" id="saRoblox" maxlength="40" placeholder="Roblox username" />
+      <input class="form-control" id="saAge" type="number" min="5" max="120" placeholder="Your age" />
+      <select class="form-control" id="saOnline"><option>Less than 1 hour a day</option><option>1-3 hours a day</option><option>3-6 hours a day</option><option>6+ hours a day</option></select>
+      <textarea class="form-control" id="saReason" rows="3" maxlength="400" placeholder="Why do you want to be staff? (min 20 characters)"></textarea>
+      <textarea class="form-control" id="saExp" rows="2" maxlength="300" placeholder="Any moderation experience? (optional)"></textarea>
+      <button class="btn-primary" id="saSubmit" style="width:100%; min-height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center; margin-top:4px;">Submit Application</button>
+      <button class="btn-sm" id="saCancel" style="width:100%; min-height:44px; margin-top:8px;">Cancel</button>
     </div>
   </div>
 
@@ -2900,6 +2922,8 @@
           ? "🛡️ -18 Safe Lobby • Hold (long-press) any message to reply or delete."
           : state.activeRoom.id === "world_18plus"
           ? "🔥 18+ Global Lobby • Hold (long-press) any message for options."
+          : state.activeRoom.id === "staff_hub"
+          ? "👮 Owner & Staff Chat • Everyone can read, only staff and the Owner can write."
           : `💬 Private Room with ${state.activeRoom.title}`;
       els.messagesArea.appendChild(banner);
 
@@ -3372,7 +3396,7 @@
     }
 
     function notifyMentions(text) {
-      if (!sb || !state.user || state.activeRoom.type !== "world") return;
+      if (!sb || !state.user || state.activeRoom.type !== "world" || state.activeRoom.id === "staff_hub") return;
       const names = [...new Set((text.toLowerCase().match(/@([a-z0-9_]{3,20})/g) || []).map((x) => x.slice(1)))]
         .filter((n) => n !== state.user.username && state.profilesMap[n]).slice(0, 3);
       names.forEach((n) => sb.rpc("notify_mention", {
@@ -3514,13 +3538,13 @@
 
     function bubbleClass(u) {
       const p = state.profilesMap[u];
-      const b = (p && p.bubble_style) || (p && p.role === "owner" ? "cobra" : "");
+      const b = p && p.role === "staff" && p.staff_bubble_on !== false ? "staff" : (p && p.bubble_style) || (p && p.role === "owner" ? "cobra" : "");
       return b ? "bubble-" + b.replace(/[^a-z_]/g, "") : "";
     }
 
     function frameClass(u) {
       const p = state.profilesMap[u];
-      const f = (p && p.frame) || (p && p.role === "owner" ? "crimson_cobra" : "");
+      const f = p && p.role === "staff" && p.staff_frame_on !== false ? "golden_cobra" : (p && p.frame) || (p && p.role === "owner" ? "crimson_cobra" : "");
       return f ? "framed frame-" + f.replace(/[^a-z_]/g, "") : "";
     }
 
@@ -3549,7 +3573,7 @@
       $("sMinsTxt").textContent = `⏱️ Active minutes: ${t}/10 ${t >= 10 ? "✅ +25 claimed" : "(+25 ⭐ at 10)"}`;
       $("sMsgsBar").style.width = m * 10 + "%";
       $("sMinsBar").style.width = t * 10 + "%";
-      $("sEarned").textContent = `Earned today: ${d.earned}/50`;
+      $("sEarned").textContent = `Earned today: ${d.earned}/${myRole() === "staff" ? 60 : 50}`;
     }
 
     function initPhase2() {
@@ -3687,14 +3711,16 @@
     function renderShop() {
       const me = state.profilesMap[state.user.username] || {};
       const owner = state.user.role === "owner";
-      const tabs = ["frame", "name", "bubble", "badge"].concat(owner ? ["requests", "gift"] : []);
-      const label = { frame: "🖼️ Frames", name: "🎨 Names", bubble: "💬 Bubbles", badge: "🏷️ Badge", requests: "📨 Requests", gift: "🎁 Gift" };
+      const tabs = ["frame", "name", "bubble", "badge"].concat(owner ? ["requests", "gift", "staffapps"] : myRole() === "staff" ? ["perks"] : []);
+      const label = { frame: "🖼️ Frames", name: "🎨 Names", bubble: "💬 Bubbles", badge: "🏷️ Badge", requests: "📨 Requests", gift: "🎁 Gift", staffapps: "👮 Staff", perks: "👮 Perks" };
       $("shopStars").textContent = (starInfo ? starInfo.stars : 0) + " ⭐";
       $("shopTabs").innerHTML = tabs.map((t) => `<button class="btn-sm ${t === shopTab ? "btn-primary" : ""}" data-t="${t}">${label[t]}</button>`).join("");
       $("shopTabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { shopTab = b.dataset.t; renderShop(); }));
       const body = $("shopBody");
       if (shopTab === "requests") return loadRequests();
       if (shopTab === "gift") return renderGift();
+      if (shopTab === "staffapps") return renderStaffAdmin();
+      if (shopTab === "perks") return renderPerks();
       if (shopTab === "badge") {
         body.innerHTML = `<p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">Request a custom badge or title for <b>1000 ⭐</b>. The Owner reviews it. If rejected, your stars come back.</p><input class="form-control" id="badgeInput" maxlength="20" placeholder="Your badge text (2-20 characters)" /><button class="btn-primary" id="badgeBtn" style="width:100%;min-height:46px;margin-top:10px;border-radius:10px;">Request Badge (1000 ⭐)</button>`;
         $("badgeBtn").onclick = requestBadge;
@@ -3925,6 +3951,136 @@
       }, 800);
     }
 
+    /* ==========================================================================
+       16. STAFF SYSTEM (ROUND A): APPLY, REVIEW, PERKS, STAFF CHAT
+       ========================================================================== */
+    function myRole() {
+      const p = state.user && state.profilesMap[state.user.username];
+      return (p && p.role) || (state.user && state.user.role) || "user";
+    }
+    const isTeam = () => myRole() === "owner" || myRole() === "staff";
+
+    const _renderBadgeHTML = renderBadgeHTML;
+    renderBadgeHTML = function (u) {
+      const p = state.profilesMap[u];
+      if (!(p && p.role === "staff" && p.staff_title && p.staff_title_on !== false)) return _renderBadgeHTML(u);
+      const chip = `<span class="staff-chip">${escapeHTML(p.staff_title)}</span>`;
+      return p.badge_text && p.badge_text !== "Member" ? chip + " " + _renderBadgeHTML(u) : chip;
+    };
+
+    const _renderSidebar = renderSidebar;
+    renderSidebar = function () {
+      _renderSidebar();
+      if (state.activeTab !== "chats" || !state.user) return;
+      const lbl = document.createElement("div");
+      lbl.className = "section-label";
+      lbl.textContent = "Team";
+      els.sidebarList.appendChild(lbl);
+      const mk = (icon, color, title, sub, fn, active) => {
+        const d = document.createElement("div");
+        d.className = "chat-item" + (active ? " active" : "");
+        d.innerHTML = `<div class="avatar" style="background:${color};">${icon}</div><div class="chat-item-body"><div class="chat-item-top"><span class="chat-item-title">${title}</span></div><div class="chat-item-sub">${sub}</div></div>`;
+        d.onclick = fn;
+        els.sidebarList.appendChild(d);
+      };
+      const hub = { id: "staff_hub", type: "world", title: "Owner & Staff Chat", subtitle: "Everyone can read • only staff can write", avatarText: "👮", avatarColor: "#f59e0b", peerUsername: null };
+      mk("👮", "#f59e0b", "Owner &amp; Staff Chat", "Everyone can read • only staff can write", () => switchRoom(hub), state.activeRoom && state.activeRoom.id === "staff_hub");
+      if (!isTeam()) mk("📝", "#10b981", "Staff Apply", "Apply to join the team", openApply);
+    };
+
+    const _switchRoom = switchRoom;
+    switchRoom = function (rc) {
+      _switchRoom(rc);
+      const locked = rc.id === "staff_hub" && !isTeam();
+      els.messageInput.disabled = locked;
+      els.messageInput.placeholder = locked ? "Only staff and the Owner can write here" : "Message...";
+    };
+
+    function openApply() {
+      if (!requireTnc()) return;
+      ["saRoblox", "saAge", "saReason", "saExp"].forEach((id) => ($(id).value = ""));
+      const age = state.profilesMap[state.user.username]?.age;
+      if (age) $("saAge").value = age;
+      $("staffApplyModal").classList.add("open");
+    }
+
+    async function submitApply() {
+      const roblox = $("saRoblox").value.trim(), age = parseInt($("saAge").value, 10), reason = $("saReason").value.trim();
+      if (roblox.length < 2) return showToast("Enter your Roblox username.", "var(--warning)");
+      if (!age || age < 5 || age > 120) return showToast("Enter a valid age.", "var(--warning)");
+      if (reason.length < 20) return showToast("Reason must be at least 20 characters.", "var(--warning)");
+      const { data, error } = await sb.rpc("apply_staff", { p_username: state.user.username, p_pass_hash: state.user.passHash || "", p_roblox: roblox, p_age: age, p_online: $("saOnline").value, p_reason: reason, p_exp: $("saExp").value.trim() });
+      if (error || data !== "OK") return showToast(data || error?.message, "var(--danger)");
+      $("staffApplyModal").classList.remove("open");
+      showToast("Application sent to the Owner ✅", "var(--success)");
+    }
+    submitApply = guarded("apply", submitApply, 1500);
+
+    async function renderStaffAdmin() {
+      const body = $("shopBody");
+      body.innerHTML = '<p style="color:var(--text-secondary);">Loading...</p>';
+      const { data } = await sb.rpc("owner_staff_overview", { p_owner: state.user.username, p_pass_hash: state.user.passHash || "" });
+      if (!data || !data.ok) { body.innerHTML = '<p style="color:var(--text-secondary);">Could not load.</p>'; return; }
+      const none = (t) => `<p style="color:var(--text-secondary);font-size:13px;">${t}</p>`;
+      const apps = data.apps.map((a) => `<div class="shop-item" style="flex-wrap:wrap;"><div style="min-width:100%;font-size:12.5px;line-height:1.5;"><b>@${escapeHTML(a.username)}</b> • Roblox: ${escapeHTML(a.roblox || "-")} • Age ${a.age || "-"}<br>Online: ${escapeHTML(a.online || "-")}<br><i>${escapeHTML(a.reason || "")}</i><br>${escapeHTML(a.exp || "")}</div><button class="btn-primary" data-ok="${a.id}">Approve</button><button class="btn-danger" data-no="${a.id}">Reject</button></div>`).join("") || none("No pending applications.");
+      const staff = data.staff.map((m) => `<div class="shop-item"><div style="flex:1;min-width:0;"><b>@${escapeHTML(m.username)}</b> <span class="staff-chip">${escapeHTML(m.title || "STAFF")}</span></div><button data-t="${escapeHTML(m.username)}">Title</button><button class="btn-danger" data-r="${escapeHTML(m.username)}">Remove</button></div>`).join("") || none("No staff yet.");
+      body.innerHTML = `<h4 style="margin:6px 0;">Applications</h4>${apps}<h4 style="margin:12px 0 6px;">Current staff</h4>${staff}`;
+      body.querySelectorAll("[data-ok]").forEach((b) => (b.onclick = () => staffReview(b.dataset.ok, true)));
+      body.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => staffReview(b.dataset.no, false)));
+      body.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => staffTitle(b.dataset.t)));
+      body.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => staffRemove(b.dataset.r)));
+    }
+
+    const ownerRpc = async (fn, extra, okMsg) => {
+      const { data, error } = await sb.rpc(fn, Object.assign({ p_owner: state.user.username, p_pass_hash: state.user.passHash || "" }, extra));
+      if (error || data !== "OK") return showToast("Failed: " + (data || error?.message), "var(--danger)");
+      showToast(okMsg, "var(--success)");
+      await loadAllData();
+      renderStaffAdmin();
+    };
+    async function staffReview(id, ok) { await ownerRpc("owner_review_staff_app", { p_id: Number(id), p_approve: ok }, ok ? "Approved: they are staff now 👮" : "Application rejected."); }
+    async function staffTitle(u) {
+      const t = prompt("Custom title for @" + u + " (2-20 characters):", state.profilesMap[u]?.staff_title || "STAFF");
+      if (t === null) return;
+      if (t.trim().length < 2 || t.trim().length > 20) return showToast("Title must be 2-20 characters.", "var(--warning)");
+      await ownerRpc("owner_set_staff_title", { p_target: u, p_title: t.trim() }, "Title updated.");
+    }
+    async function staffRemove(u) {
+      if (!confirm("Remove @" + u + " from staff?")) return;
+      await ownerRpc("owner_remove_staff", { p_target: u }, "Removed from staff.");
+    }
+    staffReview = guarded("sreview", staffReview, 800);
+    staffTitle = guarded("stitle", staffTitle, 800);
+    staffRemove = guarded("sremove", staffRemove, 800);
+
+    function renderPerks() {
+      const p = state.profilesMap[state.user.username] || {};
+      const body = $("shopBody");
+      const row = (k, label, on) => `<div class="shop-item"><div style="flex:1;font-weight:700;">${label}</div><button class="${on ? "" : "btn-primary"}" data-k="${k}">${on ? "Unequip" : "Equip"}</button></div>`;
+      body.innerHTML = `<p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">Your title: <b>${escapeHTML(p.staff_title || "STAFF")}</b> (set by the Owner). Staff earn +20% stars.</p>` +
+        row("title", "🏷️ Staff title", p.staff_title_on !== false) + row("bubble", "💬 Golden staff bubble", p.staff_bubble_on !== false) + row("frame", "🐍 Golden cobra frame", p.staff_frame_on !== false);
+      body.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => togglePerk(b.dataset.k)));
+    }
+    async function togglePerk(k) {
+      const p = state.profilesMap[state.user.username] || {};
+      const cur = { title: p.staff_title_on !== false, bubble: p.staff_bubble_on !== false, frame: p.staff_frame_on !== false };
+      cur[k] = !cur[k];
+      const { data, error } = await sb.rpc("set_staff_cosmetics", { p_username: state.user.username, p_pass_hash: state.user.passHash || "", p_title: cur.title, p_bubble: cur.bubble, p_frame: cur.frame });
+      if (error || data !== "OK") return showToast("Failed: " + (data || error?.message), "var(--danger)");
+      await afterShopChange();
+    }
+    togglePerk = guarded("perk", togglePerk, 700);
+
+    function initPhase5() {
+      const GOLD = COBRA_SVG.replace(/#ff2d55/g, "#ffd54a").replace(/#6b0017/g, "#a87500").replace(/#ffc2cf/g, "#fff3b0").replace(/#9b0d26/g, "#c98a00").replace(/#ffd60a/g, "#ff3b3b");
+      const st = document.createElement("style");
+      st.textContent = '.frame-golden_cobra::after{content:"";position:absolute;inset:-16%;animation:goldGlow 2.2s ease-in-out infinite;background:url("data:image/svg+xml,' + encodeURIComponent(GOLD) + '") center/100% 100% no-repeat;pointer-events:none;z-index:2;}';
+      document.head.appendChild(st);
+      $("saSubmit").onclick = submitApply;
+      $("saCancel").onclick = () => $("staffApplyModal").classList.remove("open");
+      $("staffApplyModal").onclick = (e) => { if (e.target.id === "staffApplyModal") $("staffApplyModal").classList.remove("open"); };
+    }
+
     async function bootApp() {
       const savedTheme = localStorage.getItem("nexuschat_theme");
       if (savedTheme) {
@@ -3947,6 +4103,7 @@
       initPhase2();
       initPhase3();
       initPhase4();
+      initPhase5();
 
       // Migrate v1 user session seamlessly if present
       const savedV2 = localStorage.getItem("nexuschat_v2_user");
