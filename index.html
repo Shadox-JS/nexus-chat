@@ -1612,6 +1612,7 @@
       <div class="star-row"><span id="sMinsTxt"></span><div class="star-bar"><i id="sMinsBar"></i></div></div>
       <div class="star-row" id="sEarned"></div>
       <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">Max 50 stars per day (resets at midnight IST). Messages need 3+ characters and a 5 second gap.<br>🛒 Stars can be used in shops.</div>
+      <div id="sBuild" style="font-size:10px; opacity:.5; margin-bottom:8px;"></div>
       <button class="btn-primary" id="openShopBtn" style="width:100%; min-height:46px; border-radius:10px; margin-bottom:8px; display:flex; align-items:center; justify-content:center;">🛒 Open Shop</button>
       <button class="btn-primary" id="starsCloseBtn" style="width:100%; min-height:46px; border-radius:10px;">Close</button>
     </div>
@@ -2154,7 +2155,7 @@
     async function loadAllData() {
       if (!sb || !state.user) return;
       const [profRes, reqRes, mailRes, timerRes] = await Promise.all([
-        sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
+        sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(1000),
         sb.from("requests").select("*").or(`from_user.eq.${state.user.username},to_user.eq.${state.user.username}`),
         sb.from("mailbox").select("*").eq("to_user", state.user.username).order("created_at", { ascending: false }).limit(50),
         sb.from("app_settings").select("*").eq("id", "main").limit(1)
@@ -2193,10 +2194,10 @@
         .from("messages")
         .select("*")
         .eq("room_id", roomId)
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
         .limit(200);
 
-      if (!error && data) state.messages = data;
+      if (!error && data) state.messages = data.reverse();
       renderMessages();
     }
 
@@ -2208,10 +2209,11 @@
         .from("messages")
         .select("*")
         .eq("room_id", roomId)
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
         .limit(200);
 
       if (error || !data || state.activeRoom.id !== roomId) return;
+      data.reverse();
 
       const oldLastId = state.messages.length ? state.messages[state.messages.length - 1].id : null;
       const newLastId = data.length ? data[data.length - 1].id : null;
@@ -4085,7 +4087,7 @@
     /* ==========================================================================
        17. SYNC FIXES: AUTO-REFRESH PROFILES/ROLES, NEW-VERSION BANNER
        ========================================================================== */
-    const APP_BUILD = "2026-12-05-r2";
+    const APP_BUILD = "2026-12-05-r4";
     const SYNC_FIELDS = ["role", "staff_title", "staff_title_on", "staff_bubble_on", "staff_frame_on", "frame", "name_style", "bubble_style", "avatar_url", "badge_text", "bio", "display_name"];
 
     function applyComposerLock() {
@@ -4105,7 +4107,7 @@
 
     async function quietRefresh() {
       if (!sb || !state.user || document.hidden) return;
-      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(200);
+      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(1000);
       if (!data) return;
       const sig = (p) => SYNC_FIELDS.map((k) => p[k]).join("|");
       const changed = data.length !== state.profilesList.length || data.some((p) => { const o = state.profilesMap[p.username]; return !o || sig(o) !== sig(p); });
@@ -4137,6 +4139,7 @@
     }
 
     function initPhase6() {
+      $("sBuild").textContent = "Build " + APP_BUILD;
       setInterval(quietRefresh, 20000);
       setInterval(checkNewVersion, 180000);
       setTimeout(checkNewVersion, 15000);
