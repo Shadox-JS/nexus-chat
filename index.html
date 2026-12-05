@@ -1119,6 +1119,29 @@
     .msg-bubble.bubble-cobra > * { position: relative; z-index: 1; }
     #starsCloseBtn { display: flex; align-items: center; justify-content: center; }
     #starsModal .modal-card, #profileViewModal .modal-card { max-height: calc(100dvh - 40px); overflow-y: auto; }
+
+    .edit-card { max-width: 460px; }
+    .edit-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 16px; margin-bottom: 10px; }
+    .edit-orig { font-size: 12px; color: var(--text-secondary); background: var(--bg-input); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; max-height: 70px; overflow: auto; white-space: pre-wrap; }
+    .edit-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--text-secondary); }
+    .edit-foot .btns { display: flex; gap: 8px; }
+    .edit-foot button { min-height: 44px; min-width: 84px; border-radius: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .shop-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0; scrollbar-width: none; }
+    .shop-tabs button { flex-shrink: 0; min-height: 40px; }
+    .shop-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; text-align: left; font-size: 13px; }
+    .shop-prev { width: 70px; display: grid; place-items: center; flex-shrink: 0; }
+    .shop-item button { min-height: 40px; min-width: 76px; font-weight: 800; }
+    .frame-gold { box-shadow: 0 0 0 3px #f5c542, 0 0 10px 3px rgba(245,197,66,.7); }
+    .frame-ice { box-shadow: 0 0 0 3px #7dd3fc, 0 0 10px 3px rgba(125,211,252,.7); }
+    .frame-neon { box-shadow: 0 0 0 3px #a855f7, 0 0 12px 4px rgba(168,85,247,.8); animation: neonPulse 1.6s ease-in-out infinite; }
+    @keyframes neonPulse { 50% { box-shadow: 0 0 0 3px #e879f9, 0 0 18px 6px rgba(232,121,249,.9); } }
+    .name-red { color: #ff5d6c !important; font-weight: 800; }
+    .name-blue { color: #5db8ff !important; font-weight: 800; }
+    .name-green { color: #4ade80 !important; font-weight: 800; }
+    .name-rainbow { background: linear-gradient(90deg, #ff5d6c, #ffd35d, #4ade80, #5db8ff, #c084fc, #ff5d6c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent !important; animation: nameShine 3s linear infinite; font-weight: 800; }
+    .msg-bubble.bubble-neon { background: #0b1220 !important; border: 1px solid #22d3ee !important; box-shadow: 0 0 12px rgba(34,211,238,.45); color: #e6fbff; }
+    .msg-bubble.bubble-ocean { background: linear-gradient(135deg, #0c4a6e, #0369a1) !important; border: 1px solid #38bdf8 !important; color: #fff; }
+    .msg-bubble.bubble-gold { background: linear-gradient(135deg, #f5c542, #b8860b) !important; border: 1px solid #fde68a !important; color: #2a1d00; }
   </style>
 </head>
 <body>
@@ -1508,6 +1531,28 @@
     </div>
   </div>
 
+  <!-- EDIT MESSAGE MODAL -->
+  <div class="modal-backdrop" id="editMsgModal">
+    <div class="modal-card edit-card">
+      <div class="edit-head"><span>✏️ Edit message</span><button class="icon-btn" id="editMsgX" aria-label="Close">✕</button></div>
+      <div class="edit-orig" id="editOrig"></div>
+      <textarea class="form-control" id="editMsgText" rows="4" maxlength="1000"></textarea>
+      <div class="edit-foot"><span id="editCount">0/1000</span>
+        <div class="btns"><button class="btn-sm" id="editCancel">Cancel</button><button class="btn-primary" id="editSave">Save</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP MODAL -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;"><h3>🛒 Star Shop</h3><b id="shopStars">0 ⭐</b></div>
+      <div class="shop-tabs" id="shopTabs"></div>
+      <div id="shopBody"></div>
+      <button class="btn-sm" id="shopClose" style="width:100%; min-height:44px; margin-top:10px;">Close</button>
+    </div>
+  </div>
+
   <!-- STARS MODAL -->
   <div class="modal-backdrop" id="starsModal">
     <div class="modal-card">
@@ -1517,6 +1562,7 @@
       <div class="star-row"><span id="sMinsTxt"></span><div class="star-bar"><i id="sMinsBar"></i></div></div>
       <div class="star-row" id="sEarned"></div>
       <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">Max 50 stars per day (resets at midnight IST). Messages need 3+ characters and a 5 second gap.<br>🛒 Stars can be used in shops.</div>
+      <button class="btn-primary" id="openShopBtn" style="width:100%; min-height:46px; border-radius:10px; margin-bottom:8px; display:flex; align-items:center; justify-content:center;">🛒 Open Shop</button>
       <button class="btn-primary" id="starsCloseBtn" style="width:100%; min-height:46px; border-radius:10px;">Close</button>
     </div>
   </div>
@@ -3514,6 +3560,206 @@
       setInterval(starBeat, 60000);
     }
 
+    /* ==========================================================================
+       14. PHASE 3: SHOP, BADGE REQUESTS, EDIT UI + SYNC, RAPID-CLICK GUARD
+       ========================================================================== */
+    function guarded(key, fn, gap) {
+      let busy = false, last = 0, hits = [], lockUntil = 0;
+      return async function (...a) {
+        const now = Date.now();
+        if (now < lockUntil) return;
+        hits = hits.filter((t) => now - t < 8000);
+        hits.push(now);
+        if (hits.length >= 6) {
+          lockUntil = now + 5000;
+          hits = [];
+          showToast("🚫 Too many rapid clicks! Please wait 5 seconds.", "var(--danger)");
+          return;
+        }
+        if (busy || now - last < gap) return;
+        busy = true;
+        last = now;
+        try { return await fn.apply(this, a); } finally { busy = false; }
+      };
+    }
+
+    let editingMsg = null, editQuote = "", editCh = null;
+    let shopData = { items: [], owned: [] }, shopTab = "frame";
+
+    function openEditModal(m) {
+      editingMsg = m;
+      const q = m.text.startsWith("↩️ @");
+      editQuote = q ? m.text.split("\n")[0] + "\n" : "";
+      const body = q ? m.text.split("\n").slice(1).join("\n") : m.text;
+      $("editOrig").textContent = body;
+      $("editMsgText").value = body;
+      $("editCount").textContent = body.length + "/1000";
+      $("editMsgModal").classList.add("open");
+      setTimeout(() => $("editMsgText").focus(), 60);
+    }
+
+    function closeEdit() { $("editMsgModal").classList.remove("open"); editingMsg = null; }
+
+    async function saveEdit() {
+      const m = editingMsg;
+      if (!m) return;
+      const clean = $("editMsgText").value.trim();
+      if (!clean) return showToast("Message cannot be empty!", "var(--warning)");
+      if (clean === $("editOrig").textContent) return closeEdit();
+      if (state.activeRoom.id === "world_u18" && containsSensitiveWord(clean)) return showToast("🚫 Restricted word blocked in -18 Lobby!", "var(--danger)");
+      const btn = $("editSave");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const { data, error } = await sb.rpc("edit_chat_message", { p_msg_id: String(m.id), p_username: state.user.username, p_pass_hash: state.user.passHash || "", p_text: editQuote + clean });
+        if (error || data !== "OK") return showToast("Edit failed: " + (data || error?.message), "var(--danger)");
+        m.text = editQuote + clean;
+        m.edited = true;
+        renderMessages();
+        if (editCh) editCh.send({ type: "broadcast", event: "msg_edit", payload: { id: m.id } });
+        closeEdit();
+        showToast("Message edited ✏️", "var(--success)");
+      } finally { btn.disabled = false; btn.textContent = "Save"; }
+    }
+    saveEdit = guarded("edit", saveEdit, 800);
+
+    function initEditSync() {
+      if (!sb) return;
+      editCh = sb.channel("nexus-edits")
+        .on("broadcast", { event: "msg_edit" }, async ({ payload }) => {
+          const { data } = await sb.from("messages").select("id,text,edited").eq("id", payload.id).maybeSingle();
+          const m = data && state.messages.find((x) => String(x.id) === String(data.id));
+          if (m) { m.text = data.text; m.edited = data.edited; renderMessages(); }
+        }).subscribe();
+    }
+
+    function setStars(n) {
+      starInfo = starInfo || { stars: 0, msgs: 0, mins: 0, earned: 0 };
+      starInfo.stars = n;
+      $("starsCount").textContent = n;
+      $("shopStars").textContent = n + " ⭐";
+    }
+
+    const rpcArgs = (o) => Object.assign({ p_username: state.user.username, p_pass_hash: state.user.passHash || "" }, o);
+
+    async function loadShop() {
+      const [it, st] = await Promise.all([sb.from("shop_items").select("*").eq("active", true).order("price"), sb.rpc("shop_state", rpcArgs({}))]);
+      shopData.items = it.data || [];
+      shopData.owned = (st.data && st.data.owned) || [];
+      if (st.data && st.data.stars != null) setStars(st.data.stars);
+      renderShop();
+    }
+
+    function shopPreview(kind, key) {
+      if (kind === "frame") return `<div class="avatar framed frame-${key}" style="width:34px;height:34px;background:#3b82f6;"></div>`;
+      if (kind === "name") return `<span class="name-${key}">@name</span>`;
+      return `<div class="msg-bubble bubble-${key}" style="padding:6px 10px;font-size:12px;">Hello!</div>`;
+    }
+
+    function renderShop() {
+      const me = state.profilesMap[state.user.username] || {};
+      const owner = state.user.role === "owner";
+      const tabs = ["frame", "name", "bubble", "badge"].concat(owner ? ["requests"] : []);
+      const label = { frame: "🖼️ Frames", name: "🎨 Names", bubble: "💬 Bubbles", badge: "🏷️ Badge", requests: "📨 Requests" };
+      $("shopStars").textContent = (starInfo ? starInfo.stars : 0) + " ⭐";
+      $("shopTabs").innerHTML = tabs.map((t) => `<button class="btn-sm ${t === shopTab ? "btn-primary" : ""}" data-t="${t}">${label[t]}</button>`).join("");
+      $("shopTabs").querySelectorAll("button").forEach((b) => (b.onclick = () => { shopTab = b.dataset.t; renderShop(); }));
+      const body = $("shopBody");
+      if (shopTab === "requests") return loadRequests();
+      if (shopTab === "badge") {
+        body.innerHTML = `<p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">Request a custom badge or title for <b>1000 ⭐</b>. The Owner reviews it. If rejected, your stars come back.</p><input class="form-control" id="badgeInput" maxlength="20" placeholder="Your badge text (2-20 characters)" /><button class="btn-primary" id="badgeBtn" style="width:100%;min-height:46px;margin-top:10px;border-radius:10px;">Request Badge (1000 ⭐)</button>`;
+        $("badgeBtn").onclick = requestBadge;
+        return;
+      }
+      const cur = { frame: me.frame, name: me.name_style, bubble: me.bubble_style }[shopTab];
+      const stars = starInfo ? starInfo.stars : 0;
+      body.innerHTML = shopData.items.filter((i) => i.kind === shopTab).map((i) => {
+        const owned = shopData.owned.includes(i.id), on = cur === i.style_key;
+        const btn = !owned ? `<button class="btn-primary" data-buy="${i.id}" ${stars < i.price ? "disabled" : ""}>${i.price} ⭐</button>` : `<button class="${on ? "" : "btn-primary"}" data-eq="${i.id}">${on ? "Unequip" : "Equip"}</button>`;
+        return `<div class="shop-item"><div class="shop-prev">${shopPreview(i.kind, i.style_key)}</div><div style="flex:1;min-width:0;font-weight:700;">${escapeHTML(i.label)}</div>${btn}</div>`;
+      }).join("") || '<p style="color:var(--text-secondary);">No items here yet.</p>';
+      body.querySelectorAll("[data-buy]").forEach((b) => (b.onclick = () => buyItem(b.dataset.buy)));
+      body.querySelectorAll("[data-eq]").forEach((b) => (b.onclick = () => equipItem(b.dataset.eq)));
+    }
+
+    async function afterShopChange() {
+      await loadAllData();
+      updateProfileUI();
+      renderMessages();
+      await loadShop();
+    }
+
+    async function buyItem(id) {
+      const { data, error } = await sb.rpc("buy_item", rpcArgs({ p_item: id }));
+      if (error || data !== "OK") return showToast("Buy failed: " + (data || error?.message), "var(--danger)");
+      showToast("Purchased! Tap Equip to use it ✨", "var(--success)");
+      await loadShop();
+    }
+
+    async function equipItem(id) {
+      const it = shopData.items.find((i) => i.id === id);
+      const me = state.profilesMap[state.user.username] || {};
+      const cur = { frame: me.frame, name: me.name_style, bubble: me.bubble_style }[it.kind];
+      const { data, error } = await sb.rpc("equip_item", rpcArgs({ p_kind: it.kind, p_key: cur === it.style_key ? "" : it.style_key }));
+      if (error || data !== "OK") return showToast("Equip failed: " + (data || error?.message), "var(--danger)");
+      await afterShopChange();
+    }
+
+    async function requestBadge() {
+      const t = $("badgeInput").value.trim();
+      if (t.length < 2 || t.length > 20) return showToast("Badge text must be 2-20 characters.", "var(--warning)");
+      if (containsSensitiveWord(t)) return showToast("That text is not allowed.", "var(--danger)");
+      const { data, error } = await sb.rpc("request_badge", rpcArgs({ p_text: t }));
+      if (error || data !== "OK") return showToast(data || error?.message, "var(--danger)");
+      showToast("Request sent to the Owner! 1000 ⭐ are on hold.", "var(--success)");
+      await loadShop();
+    }
+
+    async function loadRequests() {
+      $("shopBody").innerHTML = '<p style="color:var(--text-secondary);">Loading...</p>';
+      const { data } = await sb.rpc("owner_list_requests", { p_owner: state.user.username, p_pass_hash: state.user.passHash || "" });
+      const list = Array.isArray(data) ? data : [];
+      const body = $("shopBody");
+      body.innerHTML = list.map((r) => `<div class="shop-item"><div style="flex:1;min-width:0;"><b>@${escapeHTML(r.username)}</b><div>${escapeHTML(r.text)}</div></div><button class="btn-primary" data-ok="${r.id}">Approve</button><button class="btn-danger" data-no="${r.id}">Reject</button></div>`).join("") || '<p style="color:var(--text-secondary);">No pending requests.</p>';
+      body.querySelectorAll("[data-ok]").forEach((b) => (b.onclick = () => reviewRequest(b.dataset.ok, true)));
+      body.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => reviewRequest(b.dataset.no, false)));
+    }
+
+    async function reviewRequest(id, ok) {
+      const { data, error } = await sb.rpc("owner_review_request", { p_owner: state.user.username, p_pass_hash: state.user.passHash || "", p_id: Number(id), p_approve: ok });
+      if (error || data !== "OK") return showToast("Failed: " + (data || error?.message), "var(--danger)");
+      showToast(ok ? "Badge approved ✅" : "Rejected, stars refunded.", "var(--success)");
+      await loadAllData();
+      loadRequests();
+    }
+
+    buyItem = guarded("buy", buyItem, 800);
+    equipItem = guarded("equip", equipItem, 800);
+    requestBadge = guarded("badge", requestBadge, 1500);
+    reviewRequest = guarded("review", reviewRequest, 800);
+    sendChatMessage = guarded("send", sendChatMessage, 450);
+    handleAuthSubmit = guarded("auth", handleAuthSubmit, 1200);
+    sendFriendRequest = guarded("friend", sendFriendRequest, 1000);
+    respondToRequest = guarded("respond", respondToRequest, 1000);
+
+    function initPhase3() {
+      $("sheetEditBtn").onclick = () => {
+        const m = state.selectedMsgForSheet;
+        $("msgActionSheet").classList.remove("open");
+        if (m && state.user && m.sender === state.user.username && requireTnc()) openEditModal(m);
+      };
+      $("editSave").onclick = saveEdit;
+      $("editCancel").onclick = closeEdit;
+      $("editMsgX").onclick = closeEdit;
+      $("editMsgText").oninput = () => ($("editCount").textContent = $("editMsgText").value.length + "/1000");
+      $("editMsgText").onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) saveEdit(); };
+      $("editMsgModal").onclick = (e) => { if (e.target.id === "editMsgModal") closeEdit(); };
+      $("openShopBtn").onclick = () => { $("starsModal").classList.remove("open"); $("shopModal").classList.add("open"); loadShop(); };
+      $("shopClose").onclick = () => $("shopModal").classList.remove("open");
+      $("shopModal").onclick = (e) => { if (e.target.id === "shopModal") $("shopModal").classList.remove("open"); };
+      initEditSync();
+    }
+
     async function bootApp() {
       const savedTheme = localStorage.getItem("nexuschat_theme");
       if (savedTheme) {
@@ -3534,6 +3780,7 @@
       initUpgrades();
       initPhase1();
       initPhase2();
+      initPhase3();
 
       // Migrate v1 user session seamlessly if present
       const savedV2 = localStorage.getItem("nexuschat_v2_user");
