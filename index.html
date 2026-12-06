@@ -1167,6 +1167,8 @@
     #staffApplyModal .form-control { margin-bottom: 8px; }
 
     .cap-note { text-align: center; font-size: 12px; color: var(--text-secondary); padding: 9px 14px; margin: 6px auto 10px; background: var(--bg-input); border: 1px dashed var(--border); border-radius: 10px; max-width: 92%; }
+
+    #legacyAgeSection, #ageGroup { display: none !important; }
   </style>
 </head>
 <body>
@@ -1381,7 +1383,7 @@
         <h3 style="margin:0;">Settings & Security</h3>
         <button class="icon-btn" id="closeSettingsBtn">✕</button>
       </div>
-      <p>Manage your one-time age verification, account password, and theme.</p>
+      <p>Manage your account password and theme.</p>
 
       <!-- ONE-TIME AGE LOCK SECTION -->
       <div class="form-group" id="legacyAgeSection">
@@ -1576,7 +1578,7 @@
   <div class="modal-backdrop" id="welcomeModal">
     <div class="modal-card" style="text-align:center;">
       <h3>Welcome to NexusChat 👋</h3>
-      <div class="welcome-line">💬 <b>Lobbies:</b> your age decides your lobby (-18 Safe or 18+). Add friends for private DMs.</div>
+      <div class="welcome-line">💬 <b>World Chat:</b> one live chat for everyone. Add friends for private DMs.</div>
       <div class="welcome-line">⭐ <b>Stars:</b> earn up to 50 a day by chatting, then spend them in the Shop.</div>
       <div class="welcome-line">🎨 <b>Customize:</b> frames, chat bubbles, name colors and your own badge.</div>
       <button class="btn-primary" id="welcomeOk" style="width:100%; min-height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center;">Got it, let's chat</button>
@@ -1639,8 +1641,8 @@
       <p style="font-size:12.5px; color:var(--text-secondary);">Please read and accept to use NexusChat.</p>
       <div class="tnc-body" id="tncBody">
         <ol>
-          <li><b>Age lobbies:</b> Your age decides your lobby (-18 Safe or 18+). Age is locked once set. Giving a false age is a rule violation.</li>
-          <li><b>Behaviour:</b> No abuse, harassment, hate, spam or sexual content. Restricted words are blocked in the -18 lobby and flagged for the Owner.</li>
+          <li><b>World Chat:</b> One live World Chat is open to everyone. Be respectful: restricted words are blocked and reported to the Owner.</li>
+          <li><b>Behaviour:</b> No abuse, harassment, hate, spam or sexual content. Restricted words are blocked in World Chat and flagged for the Owner.</li>
           <li><b>Moderation:</b> The Owner can warn, suspend, or remove messages and badges at any time.</li>
           <li><b>Data we store:</b> Username, display name, age, hashed password, your messages, friend requests, and basic device info (browser, language, screen, timezone) in our Supabase database.</li>
           <li><b>Privacy:</b> Public lobby messages are visible to every member. Do not share passwords, addresses or personal details.</li>
@@ -1706,12 +1708,12 @@
       authMode: "create",
       activeTab: "chats",
       activeRoom: {
-        id: "world_u18",
+        id: "world_18plus",
         type: "world",
-        title: "-18 Safe Lobby",
-        subtitle: "Under-18 room • Clean chat enforced",
-        avatarText: "🛡️",
-        avatarColor: "#10b981",
+        title: "World Chat",
+        subtitle: "Everyone • Live chat",
+        avatarText: "🌍",
+        avatarColor: "#6366f1",
         peerUsername: null
       },
       messages: [],
@@ -1953,7 +1955,7 @@
       const uName = $("inputUsername").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
       const dName = $("inputDisplayName").value.trim() || uName || "Player";
       const rawPass = $("inputAuthPassword").value.trim();
-      const rawAge = parseInt($("inputUserAge").value, 10);
+      const rawAge = null;
 
       if (uName.length < 3) {
         return showToast("Username must be at least 3 characters!", "var(--warning)");
@@ -1986,9 +1988,6 @@
       if (state.authMode === "create") {
         if (existing) {
           return showToast(`@${uName} is already taken! Switch to Log In if it's yours.`, "var(--danger)");
-        }
-        if (isNaN(rawAge) || rawAge < 5 || rawAge > 120) {
-          return showToast("Please enter a valid age (5–120)!", "var(--warning)");
         }
 
         const passHash = await hashPassword(rawPass);
@@ -2081,28 +2080,7 @@
     }
 
     function selectDefaultLobbyForAge() {
-      const is18Plus = state.user?.role === "owner" || (state.user?.age && state.user.age >= 18);
-      if (is18Plus) {
-        switchRoom({
-          id: "world_18plus",
-          type: "world",
-          title: "18+ Global Lobby",
-          subtitle: "Adults only • Unfiltered open chat",
-          avatarText: "🔥",
-          avatarColor: "#ef4444",
-          peerUsername: null
-        });
-      } else {
-        switchRoom({
-          id: "world_u18",
-          type: "world",
-          title: "-18 Safe Lobby",
-          subtitle: "Under-18 room • Clean chat enforced",
-          avatarText: "🛡️",
-          avatarColor: "#10b981",
-          peerUsername: null
-        });
-      }
+      switchRoom({ id: "world_18plus", type: "world", title: "World Chat", subtitle: "Everyone • Live chat", avatarText: "🌍", avatarColor: "#6366f1", peerUsername: null });
     }
 
     async function handleOneTimeAgeSave() {
@@ -2236,43 +2214,11 @@
       if (!rawText || !sb || !state.user) return;
       if (rawText.length > 1000) return showToast("Message too long (max 1000 characters).", "var(--warning)");
 
-      // Age gate enforcement
-      const userAge = state.user.age;
-      const isOwner = state.user.role === "owner";
-
-      if (!isOwner) {
-        if (!userAge) {
-          showToast("Please set your age in Settings ⚙️ before chatting!", "var(--warning)");
-          return;
-        }
-        if (state.activeRoom.id === "world_18plus" && userAge < 18) {
-          return showToast("You must be 18+ to chat in this lobby!", "var(--danger)");
-        }
-        if (state.activeRoom.id === "world_u18" && userAge >= 18) {
-          return showToast("18+ users must use the 18+ Global Lobby!", "var(--warning)");
-        }
-      }
-
-      // Sensitive / Bad word moderation check
-      const hasBadWord = containsSensitiveWord(rawText);
-      if (hasBadWord) {
-        if (state.activeRoom.id === "world_u18") {
-          await sb.rpc("log_moderation_event", {
-            p_username: state.user.username,
-            p_room_id: "world_u18",
-            p_flagged_text: rawText,
-            p_action_taken: "BLOCKED_IN_U18"
-          });
-          els.messageInput.value = "";
-          return showToast("🚫 Restricted word blocked in -18 Lobby & reported to Owner!", "var(--danger)");
-        } else if (state.activeRoom.id === "world_18plus") {
-          sb.rpc("log_moderation_event", {
-            p_username: state.user.username,
-            p_room_id: "world_18plus",
-            p_flagged_text: rawText,
-            p_action_taken: "LOGGED_IN_18PLUS"
-          });
-        }
+      // World Chat word filter (everyone except the Owner)
+      if (state.activeRoom.id === "world_18plus" && state.user.role !== "owner" && containsSensitiveWord(rawText)) {
+        await sb.rpc("log_moderation_event", { p_username: state.user.username, p_room_id: "world_18plus", p_flagged_text: rawText, p_action_taken: "BLOCKED_IN_U18" });
+        els.messageInput.value = "";
+        return showToast("🚫 That word is not allowed in World Chat. It was reported to the Owner.", "var(--danger)");
       }
 
       const payload = {
@@ -2601,7 +2547,7 @@
       const isOwner = (srv?.role || state.user.role) === "owner";
 
       els.myDisplayName.textContent = state.user.displayName;
-      els.myUsernameHandle.textContent = `@${state.user.username} ${state.user.age ? `• ${state.user.age} yrs` : "• Age not set"}`;
+      els.myUsernameHandle.textContent = `@${state.user.username}`;
       els.myAvatar.style.background = state.user.color;
       const myUrl = getAvatarURL(state.user.username);
       els.myAvatar.style.backgroundImage = myUrl ? `url('${myUrl}')` : "";
@@ -2669,66 +2615,14 @@
       if (state.activeTab === "chats") {
         const lblRooms = document.createElement("div");
         lblRooms.className = "section-label";
-        lblRooms.textContent = "Global Age-Gated Lobbies";
+        lblRooms.textContent = "World Chat";
         els.sidebarList.appendChild(lblRooms);
 
-        // -18 Lobby
-        const canAccessU18 = isOwner || (age && age < 18);
-        const u18Div = document.createElement("div");
-        u18Div.className = `chat-item ${state.activeRoom.id === "world_u18" ? "active" : ""} ${!canAccessU18 ? "locked" : ""}`;
-        u18Div.innerHTML = `
-          <div class="avatar" style="background:#10b981;">🛡️</div>
-          <div class="chat-item-body">
-            <div class="chat-item-top">
-              <span class="chat-item-title">-18 Safe Lobby</span>
-              <span class="chat-item-time">${canAccessU18 ? "OPEN" : "LOCKED"}</span>
-            </div>
-            <div class="chat-item-sub">Under-18 room • Clean chat enforced</div>
-          </div>
-        `;
-        u18Div.onclick = () => {
-          if (!age && !isOwner) return showToast("Set your age in Settings ⚙️ first!", "var(--warning)");
-          if (!canAccessU18) return showToast("Only Under-18 users can enter this lobby!", "var(--danger)");
-          switchRoom({
-            id: "world_u18",
-            type: "world",
-            title: "-18 Safe Lobby",
-            subtitle: "Under-18 room • Clean chat enforced",
-            avatarText: "🛡️",
-            avatarColor: "#10b981",
-            peerUsername: null
-          });
-        };
-        els.sidebarList.appendChild(u18Div);
-
-        // 18+ Lobby
-        const canAccess18Plus = isOwner || (age && age >= 18);
-        const plus18Div = document.createElement("div");
-        plus18Div.className = `chat-item ${state.activeRoom.id === "world_18plus" ? "active" : ""} ${!canAccess18Plus ? "locked" : ""}`;
-        plus18Div.innerHTML = `
-          <div class="avatar" style="background:#ef4444;">🔥</div>
-          <div class="chat-item-body">
-            <div class="chat-item-top">
-              <span class="chat-item-title">18+ Global Lobby</span>
-              <span class="chat-item-time">${canAccess18Plus ? "OPEN" : "18+ ONLY"}</span>
-            </div>
-            <div class="chat-item-sub">Adults only • Unfiltered open chat</div>
-          </div>
-        `;
-        plus18Div.onclick = () => {
-          if (!age && !isOwner) return showToast("Set your age in Settings ⚙️ first!", "var(--warning)");
-          if (!canAccess18Plus) return showToast("You must be 18+ to enter this lobby!", "var(--danger)");
-          switchRoom({
-            id: "world_18plus",
-            type: "world",
-            title: "18+ Global Lobby",
-            subtitle: "Adults only • Unfiltered open chat",
-            avatarText: "🔥",
-            avatarColor: "#ef4444",
-            peerUsername: null
-          });
-        };
-        els.sidebarList.appendChild(plus18Div);
+        const worldDiv = document.createElement("div");
+        worldDiv.className = `chat-item ${state.activeRoom.id === "world_18plus" ? "active" : ""}`;
+        worldDiv.innerHTML = `<div class="avatar" style="background:#6366f1;">🌍</div><div class="chat-item-body"><div class="chat-item-top"><span class="chat-item-title">World Chat</span><span class="chat-item-time">LIVE</span></div><div class="chat-item-sub">Everyone • Live chat</div></div>`;
+        worldDiv.onclick = () => switchRoom({ id: "world_18plus", type: "world", title: "World Chat", subtitle: "Everyone • Live chat", avatarText: "🌍", avatarColor: "#6366f1", peerUsername: null });
+        els.sidebarList.appendChild(worldDiv);
 
         // Private DMs
         const lblDM = document.createElement("div");
@@ -2926,7 +2820,7 @@
         state.activeRoom.id === "world_u18"
           ? "🛡️ -18 Safe Lobby • Hold (long-press) any message to reply or delete."
           : state.activeRoom.id === "world_18plus"
-          ? "🔥 18+ Global Lobby • Hold (long-press) any message for options."
+          ? "🌍 World Chat • Hold (long-press) any message for options."
           : state.activeRoom.id === "staff_hub"
           ? "👮 Owner & Staff Chat • Everyone can read, only staff and the Owner can write."
           : `💬 Private Room with ${state.activeRoom.title}`;
@@ -3348,7 +3242,7 @@
         if (!clean) return showToast("Message cannot be empty!", "var(--warning)");
         if (clean.length > 1000) return showToast("Max 1000 characters.", "var(--warning)");
         if (clean === body) return;
-        if (state.activeRoom.id === "world_u18" && containsSensitiveWord(clean)) {
+        if (state.activeRoom.id === "world_18plus" && state.user.role !== "owner" && containsSensitiveWord(clean)) {
           return showToast("🚫 Restricted word blocked in -18 Lobby!", "var(--danger)");
         }
 
@@ -3663,7 +3557,7 @@
       const clean = $("editMsgText").value.trim();
       if (!clean) return showToast("Message cannot be empty!", "var(--warning)");
       if (clean === $("editOrig").textContent) return closeEdit();
-      if (state.activeRoom.id === "world_u18" && containsSensitiveWord(clean)) return showToast("🚫 Restricted word blocked in -18 Lobby!", "var(--danger)");
+      if (state.activeRoom.id === "world_18plus" && state.user.role !== "owner" && containsSensitiveWord(clean)) return showToast("🚫 Restricted word blocked in World Chat!", "var(--danger)");
       const btn = $("editSave");
       btn.disabled = true;
       btn.textContent = "Saving...";
@@ -4095,7 +3989,7 @@
     /* ==========================================================================
        17. SYNC FIXES: AUTO-REFRESH PROFILES/ROLES, NEW-VERSION BANNER
        ========================================================================== */
-    const APP_BUILD = "2026-12-05-r5";
+    const APP_BUILD = "2026-12-05-r6";
     const SYNC_FIELDS = ["role", "staff_title", "staff_title_on", "staff_bubble_on", "staff_frame_on", "frame", "name_style", "bubble_style", "avatar_url", "badge_text", "bio", "display_name"];
 
     function applyComposerLock() {
