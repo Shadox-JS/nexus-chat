@@ -1341,7 +1341,7 @@
       </div>
 
       <div class="form-group" id="passwordGroup">
-        <label id="authPasswordLabel">Password (Optional — protects your username)</label>
+        <label id="authPasswordLabel">Password (required, min 8 characters)</label>
         <input type="password" class="form-control" id="inputAuthPassword" placeholder="Enter password..." maxlength="40" />
       </div>
 
@@ -1945,7 +1945,7 @@
       } else {
         $("authModalTitle").textContent = "Create Your Profile 🚀";
         $("authModalDesc").textContent = "Enter your details and age to join the right global lobby.";
-        $("authPasswordLabel").textContent = "Password (Optional — locks your username)";
+        $("authPasswordLabel").textContent = "Password (required, min 8 characters)";
         $("saveProfileBtn").textContent = "Create & Join ⚡";
       }
     }
@@ -1967,7 +1967,7 @@
         state.user.displayName = dName;
         state.user.color = selectedColor;
         localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
-        await sb.from("profiles").update({ display_name: dName }).eq("username", state.user.username);
+        await sb.rpc("app_set_display", { p_username: state.user.username, p_pass_hash: state.user.passHash || "", p_display: dName });
         if (!(await saveProfileExtras())) return;
         updateProfileUI();
         els.profileModal.classList.remove("open");
@@ -1975,79 +1975,28 @@
         return;
       }
 
-      const { data: existingRows, error: fetchErr } = await sb
-        .from("profiles")
-        .select("*")
-        .eq("username", uName)
-        .limit(1);
+      if (rawPass.length < 8) return showToast("Password is required (min 8 characters).", "var(--warning)");
+      const passHash = await hashPassword(rawPass);
+      const stats = await getDeviceStats();
 
-      if (fetchErr) return showToast("Error: " + fetchErr.message, "var(--danger)");
-      const existing = existingRows && existingRows.length > 0 ? existingRows[0] : null;
-
-      // CREATE NEW ACCOUNT
       if (state.authMode === "create") {
-        if (existing) {
-          return showToast(`@${uName} is already taken! Switch to Log In if it's yours.`, "var(--danger)");
+        const { data: res, error } = await sb.rpc("app_signup", { p_username: uName, p_display: dName, p_hash: passHash, p_device: stats });
+        if (error || !res || !res.ok) return showToast((res && res.reason) || (error && error.message) || "Registration failed", "var(--danger)");
+        state.user = { displayName: dName, username: uName, color: selectedColor, passHash, age: null, role: "user" };
+      } else {
+        let { data: res, error } = await sb.rpc("app_login", { p_username: uName, p_hash: passHash, p_device: stats });
+        if (error || !res) return showToast("Login error: " + ((error && error.message) || "unknown"), "var(--danger)");
+        if (!res.ok && res.reason === "no_password") {
+          if (!confirm("@" + uName + " has no password yet. Use the password you just typed as its password?")) return;
+          const r2 = await sb.rpc("app_set_first_password", { p_username: uName, p_new_hash: passHash });
+          if (r2.error || r2.data !== "OK") return showToast("Failed: " + (r2.data || (r2.error && r2.error.message)), "var(--danger)");
+          ({ data: res } = await sb.rpc("app_login", { p_username: uName, p_hash: passHash, p_device: stats }));
         }
-
-        const passHash = await hashPassword(rawPass);
-        const stats = await getDeviceStats();
-
-        const { error: insertErr } = await sb.from("profiles").insert([
-          {
-            username: uName,
-            display_name: dName,
-            password_hash: passHash,
-            age: rawAge,
-            role: "user",
-            badge_text: "Member",
-            badge_color: "#6366f1",
-            device_info: stats
-          }
-        ]);
-
-        if (insertErr) {
-          return showToast("Registration failed: " + insertErr.message, "var(--danger)");
+        if (!res || !res.ok) {
+          const msg = res && res.reason === "not_found" ? `Account @${uName} not found!` : res && res.reason === "locked" ? `Too many wrong attempts. Try again in ${res.minutes} minute(s).` : "Incorrect password!";
+          return showToast(msg, "var(--danger)");
         }
-
-        state.user = {
-          displayName: dName,
-          username: uName,
-          color: selectedColor,
-          passHash: passHash,
-          age: rawAge,
-          role: "user"
-        };
-      }
-
-      // LOG IN TO EXISTING ACCOUNT
-      if (state.authMode === "login") {
-        if (!existing) {
-          return showToast(`Account @${uName} not found!`, "var(--danger)");
-        }
-
-        const enteredHash = await hashPassword(rawPass);
-        if (existing.password_hash) {
-          if (!rawPass || enteredHash !== existing.password_hash) {
-            return showToast("Incorrect password!", "var(--danger)");
-          }
-        } else if (existing.role === "owner") {
-          // Owner first-time login if password not yet set
-        } else {
-          return showToast(`@${uName} has no password set.`, "var(--warning)");
-        }
-
-        const stats = await getDeviceStats();
-        await sb.from("profiles").update({ device_info: stats }).eq("username", uName);
-
-        state.user = {
-          displayName: existing.display_name || uName,
-          username: uName,
-          color: selectedColor,
-          passHash: existing.password_hash || enteredHash || null,
-          age: existing.age || null,
-          role: existing.role || "user"
-        };
+        state.user = { displayName: res.display_name || uName, username: uName, color: selectedColor, passHash, age: null, role: res.role || "user" };
       }
 
       localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
@@ -2061,7 +2010,7 @@
     async function syncMyAccountFromServer() {
       if (!sb || !state.user) return;
       const { data } = await sb
-        .from("profiles")
+        .from("public_profiles")
         .select("*")
         .eq("username", state.user.username)
         .limit(1);
@@ -2109,18 +2058,14 @@
 
     async function handleSaveNewPassword() {
       const newPass = $("settingsNewPassword").value.trim();
-      if (newPass.length < 4) {
-        return showToast("Password must be at least 4 characters!", "var(--warning)");
+      if (newPass.length < 8) {
+        return showToast("Password must be at least 8 characters!", "var(--warning)");
       }
       if (!sb || !state.user) return;
 
       const passHash = await hashPassword(newPass);
-      const { error } = await sb
-        .from("profiles")
-        .update({ password_hash: passHash })
-        .eq("username", state.user.username);
-
-      if (error) return showToast("Error: " + error.message, "var(--danger)");
+      const { data: cpRes, error } = await sb.rpc("app_change_password", { p_username: state.user.username, p_old_hash: state.user.passHash || "", p_new_hash: passHash });
+      if (error || cpRes !== "OK") return showToast("Error: " + (cpRes || (error && error.message)), "var(--danger)");
 
       state.user.passHash = passHash;
       localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
@@ -2135,7 +2080,7 @@
     async function loadAllData() {
       if (!sb || !state.user) return;
       const [profRes, reqRes, mailRes, timerRes] = await Promise.all([
-        sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(1000),
+        sb.from("public_profiles").select("*").order("created_at", { ascending: false }).limit(1000),
         sb.from("requests").select("*").or(`from_user.eq.${state.user.username},to_user.eq.${state.user.username}`),
         sb.from("mailbox").select("*").eq("to_user", state.user.username).order("created_at", { ascending: false }).limit(50),
         sb.from("app_settings").select("*").eq("id", "main").limit(1)
@@ -2235,11 +2180,12 @@
       playPopSound(true);
 
       // Insert + return saved row immediately so UI renders without waiting for WebSocket
-      const { data, error } = await sb
-        .from("messages")
-        .insert([payload])
-        .select()
-        .single();
+      const { data: sendRes, error } = await sb.rpc("app_send_message", { p_username: state.user.username, p_pass_hash: state.user.passHash || "", p_room_id: payload.room_id, p_text: payload.text });
+      const data = sendRes && sendRes.ok ? sendRes.row : null;
+      if (!error && sendRes && !sendRes.ok) {
+        showToast("Message not sent: " + sendRes.reason, "var(--danger)");
+        return;
+      }
 
       if (error) {
         console.error("Send failed:", error);
@@ -2290,28 +2236,21 @@
         return showToast(existing.status === "accepted" ? "Already in your chats!" : "Request already pending!");
       }
 
-      const { error } = await sb.from("requests").insert([
-        { from_user: state.user.username, to_user: cleanTarget, status: "pending" }
-      ]);
-
-      if (error) return showToast("Failed: " + error.message, "var(--danger)");
+      const { data: rr, error } = await sb.rpc("app_send_request", { p_from: state.user.username, p_pass_hash: state.user.passHash || "", p_to: cleanTarget });
+      if (error || rr !== "OK") return showToast("Failed: " + (rr || (error && error.message)), "var(--danger)");
       await loadAllData();
       showToast(`Request sent to @${cleanTarget}! 📩`, "var(--success)");
     }
 
     async function respondToRequest(reqId, newStatus) {
       if (!sb) return;
-      if (newStatus === "rejected") {
-        await sb.from("requests").delete().eq("id", reqId);
-      } else {
-        await sb.from("requests").update({ status: newStatus }).eq("id", reqId);
-      }
+      await sb.rpc("app_respond_request", { p_user: state.user.username, p_pass_hash: state.user.passHash || "", p_id: String(reqId), p_status: newStatus });
       await loadAllData();
     }
 
     async function markMailAsRead(mailId) {
       if (!sb) return;
-      await sb.from("mailbox").update({ is_read: true }).eq("id", mailId);
+      await sb.rpc("app_mark_mail_read", { p_user: state.user.username, p_pass_hash: state.user.passHash || "", p_id: String(mailId) });
       const item = state.mailbox.find((m) => m.id === mailId);
       if (item) item.is_read = true;
       updateBadgesCounts();
@@ -3989,7 +3928,7 @@
     /* ==========================================================================
        17. SYNC FIXES: AUTO-REFRESH PROFILES/ROLES, NEW-VERSION BANNER
        ========================================================================== */
-    const APP_BUILD = "2026-12-05-r6";
+    const APP_BUILD = "2026-12-06-r7";
     const SYNC_FIELDS = ["role", "staff_title", "staff_title_on", "staff_bubble_on", "staff_frame_on", "frame", "name_style", "bubble_style", "avatar_url", "badge_text", "bio", "display_name"];
 
     function applyComposerLock() {
@@ -4001,6 +3940,12 @@
 
     const _loadAllData = loadAllData;
     loadAllData = async function () {
+      if (state.user && !state.user.passHash) {
+        localStorage.removeItem("nexuschat_v2_user");
+        sessionStorage.setItem("nexus_relogin", "1");
+        location.reload();
+        return;
+      }
       await _loadAllData();
       const me = state.user && state.profilesMap[state.user.username];
       if (me) state.user.role = me.role || state.user.role;
@@ -4009,7 +3954,7 @@
 
     async function quietRefresh() {
       if (!sb || !state.user || document.hidden) return;
-      const { data } = await sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(1000);
+      const { data } = await sb.from("public_profiles").select("*").order("created_at", { ascending: false }).limit(1000);
       if (!data) return;
       const sig = (p) => SYNC_FIELDS.map((k) => p[k]).join("|");
       const changed = data.length !== state.profilesList.length || data.some((p) => { const o = state.profilesMap[p.username]; return !o || sig(o) !== sig(p); });
@@ -4041,6 +3986,10 @@
     }
 
     function initPhase6() {
+      if (sessionStorage.getItem("nexus_relogin")) {
+        sessionStorage.removeItem("nexus_relogin");
+        setTimeout(() => showToast("Please log in again. A password is now required for every account.", "var(--warning)"), 1500);
+      }
       $("sBuild").textContent = "Build " + APP_BUILD;
       setInterval(quietRefresh, 20000);
       setInterval(checkNewVersion, 180000);
