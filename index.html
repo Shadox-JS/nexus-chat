@@ -1813,6 +1813,17 @@
         .join("");
     }
 
+    async function hashPasswordV2(plainText, username) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey("raw", enc.encode(plainText), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", hash: "SHA-256", salt: enc.encode("nexuschat:v2:" + username), iterations: 310000 },
+        key,
+        256
+      );
+      return Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
     function getPrivateRoomId(userA, userB) {
       return [userA.toLowerCase(), userB.toLowerCase()].sort().join("__");
     }
@@ -1951,7 +1962,8 @@
       }
 
       if (rawPass.length < 8) return showToast("Password is required (min 8 characters).", "var(--warning)");
-      const passHash = await hashPassword(rawPass);
+      const passHash = await hashPasswordV2(rawPass, uName);
+      const legacyHash = await hashPassword(rawPass);
       const stats = await getDeviceStats();
 
       if (state.authMode === "create") {
@@ -1959,13 +1971,13 @@
         if (error || !res || !res.ok) return showToast((res && res.reason) || (error && error.message) || "Registration failed", "var(--danger)");
         state.user = { displayName: dName, username: uName, color: selectedColor, passHash, age: null, role: "user" };
       } else {
-        let { data: res, error } = await sb.rpc("app_login", { p_username: uName, p_hash: passHash, p_device: stats });
+        let { data: res, error } = await sb.rpc("app_login", { p_username: uName, p_hash: passHash, p_device: stats, p_alt_hash: legacyHash });
         if (error || !res) return showToast("Login error: " + ((error && error.message) || "unknown"), "var(--danger)");
         if (!res.ok && res.reason === "no_password") {
           if (!confirm("@" + uName + " has no password yet. Use the password you just typed as its password?")) return;
           const r2 = await sb.rpc("app_set_first_password", { p_username: uName, p_new_hash: passHash });
           if (r2.error || r2.data !== "OK") return showToast("Failed: " + (r2.data || (r2.error && r2.error.message)), "var(--danger)");
-          ({ data: res } = await sb.rpc("app_login", { p_username: uName, p_hash: passHash, p_device: stats }));
+          ({ data: res } = await sb.rpc("app_login", { p_username: uName, p_hash: passHash, p_device: stats, p_alt_hash: legacyHash }));
         }
         if (!res || !res.ok) {
           const msg = res && res.reason === "not_found" ? `Account @${uName} not found!` : res && res.reason === "locked" ? `Too many wrong attempts. Try again in ${res.minutes} minute(s).` : "Incorrect password!";
@@ -2038,7 +2050,7 @@
       }
       if (!sb || !state.user) return;
 
-      const passHash = await hashPassword(newPass);
+      const passHash = await hashPasswordV2(newPass, state.user.username);
       const { data: cpRes, error } = await sb.rpc("app_change_password", { p_username: state.user.username, p_old_hash: state.user.passHash || "", p_new_hash: passHash });
       if (error || cpRes !== "OK") return showToast("Error: " + (cpRes || (error && error.message)), "var(--danger)");
 
@@ -3846,7 +3858,7 @@
       $("staffApplyModal").onclick = (e) => { if (e.target.id === "staffApplyModal") $("staffApplyModal").classList.remove("open"); };
     }
 
-    const APP_BUILD = "2026-12-07-r8";
+    const APP_BUILD = "2026-12-07-r9";
     const SYNC_FIELDS = ["role", "staff_title", "staff_title_on", "staff_bubble_on", "staff_frame_on", "frame", "name_style", "bubble_style", "avatar_url", "badge_text", "bio", "display_name"];
 
     function applyComposerLock() {
