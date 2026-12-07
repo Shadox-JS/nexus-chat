@@ -141,7 +141,7 @@
       overflow: hidden;
     }
 
-    /* SIDEBAR */
+    
     .sidebar {
       width: 345px;
       min-width: 345px;
@@ -290,7 +290,7 @@
       font-weight: 600;
     }
 
-    /* ROLE / CUSTOM BADGE */
+    
     .user-badge {
       display: inline-flex;
       align-items: center;
@@ -311,7 +311,7 @@
       box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
     }
 
-    /* 4 NAV TABS */
+    
     .nav-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -462,7 +462,7 @@
       margin-bottom: 5px;
     }
 
-    /* UPDATE COUNTDOWN BANNER IN MAILBOX */
+    
     .update-countdown-card {
       background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(245, 158, 11, 0.16));
       border: 1px solid rgba(245, 158, 11, 0.4);
@@ -517,7 +517,7 @@
     .mail-card.warning { border-left-color: var(--danger); }
     .mail-card.unread { background: var(--bg-card-hover); }
 
-    /* MAIN CHAT AREA */
+    
     .chat-main {
       flex: 1;
       display: flex;
@@ -614,7 +614,7 @@
       margin: 4px 0 10px;
     }
 
-    /* CLEAN GROUPED MESSAGE ROWS */
+    
     .msg-row {
       display: flex;
       gap: 8px;
@@ -699,7 +699,7 @@
       opacity: 0.72;
     }
 
-    /* LONG PRESS / CONTEXT ACTION SHEET */
+    
     .action-sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -760,7 +760,7 @@
     .sheet-btn:hover { background: var(--bg-card-hover); }
     .sheet-btn.danger { color: var(--danger); background: rgba(239, 68, 68, 0.12); }
 
-    /* REPLY BAR & COMPOSER */
+    
     .reply-preview-bar {
       background: var(--bg-sidebar);
       border-top: 1px solid var(--border);
@@ -843,7 +843,7 @@
       flex-shrink: 0;
     }
 
-    /* MODALS */
+    
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -952,7 +952,7 @@
       color: var(--accent);
     }
 
-    /* OWNER PANEL 5 TABS */
+    
     .owner-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -986,7 +986,7 @@
       font-size: 12px;
     }
 
-    /* SUSPENSION LOCK SCREEN */
+    
     .suspend-screen {
       position: fixed;
       inset: 0;
@@ -1175,7 +1175,7 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- SUSPENSION LOCK SCREEN -->
+  
   <div class="suspend-screen" id="suspendScreen">
     <div class="suspend-card">
       <div style="font-size:44px; margin-bottom:8px;">🚫</div>
@@ -1194,7 +1194,7 @@
     </div>
   </div>
 
-  <!-- LONG PRESS MESSAGE ACTION SHEET -->
+  
   <div class="action-sheet-backdrop" id="msgActionSheet">
     <div class="action-sheet">
       <div class="action-sheet-preview" id="sheetMsgPreview">Message text...</div>
@@ -1209,7 +1209,7 @@
 
   <div class="app-shell" id="appShell">
     
-    <!-- LEFT SIDEBAR -->
+    
     <aside class="sidebar">
       <div class="sidebar-top">
         <div class="brand">
@@ -1227,7 +1227,7 @@
         </div>
       </div>
 
-      <!-- CURRENT USER PROFILE STRIP -->
+      
       <div class="my-profile-strip">
         <div class="avatar" id="myAvatar" style="background:#6366f1;">
           Z
@@ -1243,7 +1243,7 @@
         <button class="btn-primary btn-sm" id="editProfileBtn">Edit</button>
       </div>
 
-      <!-- 4 NAVIGATION TABS -->
+      
       <div class="nav-tabs">
         <button class="nav-tab active" data-tab="chats">💬 Chats</button>
         <button class="nav-tab" data-tab="people">🔍 Find</button>
@@ -1257,7 +1257,7 @@
         </button>
       </div>
 
-      <!-- SEARCH / ADD FRIEND INPUT -->
+      
       <div class="sidebar-search">
         <div class="search-input-wrap">
           <span>🔎</span>
@@ -1266,11 +1266,11 @@
         <button class="btn-primary" id="quickSendReqBtn">+ Add</button>
       </div>
 
-      <!-- DYNAMIC LIST CONTAINER -->
+      
       <div class="sidebar-list" id="sidebarList"></div>
     </aside>
 
-    <!-- RIGHT CHAT AREA -->
+    
     <main class="chat-main">
       <header class="chat-header">
         <div class="chat-header-left">
@@ -1314,7 +1314,7 @@
     </main>
   </div>
 
-  <!-- AUTH / PROFILE MODAL -->
+  
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-card">
       <h3 id="authModalTitle">Create Your Profile 🚀</h3>
@@ -1376,7 +1376,7 @@
     </div>
   </div>
 
-  <!-- SETTINGS, ONE-TIME AGE & SECURITY MODAL -->
+  
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1385,7 +1385,7 @@
       </div>
       <p>Manage your account password and theme.</p>
 
-      <!-- ONE-TIME AGE LOCK SECTION -->
+      
       <div class="form-group" id="legacyAgeSection">
         <label>Age Verification (One-Time Setup)</label>
         <div style="display:flex; gap:8px;" id="legacyAgeInputRow">
@@ -1397,7 +1397,7 @@
         </div>
       </div>
 
-      <!-- PASSWORD SECTION -->
+      
       <div class="form-group">
         <label>Account Password Protection</label>
         <div style="display:flex; gap:8px;">
@@ -1407,7 +1407,7 @@
         <div style="font-size:11.5px; color:var(--text-secondary); margin-top:5px;" id="passwordStatusText"></div>
       </div>
 
-      <!-- THEME SECTION -->
+      
       <div class="form-group">
         <label>App Theme</label>
         <div class="theme-grid" id="themeGrid">
@@ -1424,7 +1424,7 @@
     </div>
   </div>
 
-  <!-- OWNER CONTROL PANEL MODAL (ONLY FOR @ryzox / role === 'owner') -->
+  
   <div class="modal-backdrop" id="ownerModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -1441,7 +1441,7 @@
         <button class="owner-tab-btn" data-otab="timer">⏳ Timer</button>
       </div>
 
-      <!-- TAB 1: CUSTOM BADGES -->
+      
       <div id="ownerTabBadges">
         <div class="form-group">
           <label>Target Username</label>
@@ -1468,7 +1468,7 @@
         </div>
       </div>
 
-      <!-- TAB 2: SUSPEND USER -->
+      
       <div id="ownerTabSuspend" style="display:none;">
         <div class="form-group">
           <label>Target Username to Suspend</label>
@@ -1503,7 +1503,7 @@
         </button>
       </div>
 
-      <!-- TAB 3: SEND MAILBOX WARNING -->
+      
       <div id="ownerTabWarn" style="display:none;">
         <div class="form-group">
           <label>Target Username</label>
@@ -1526,7 +1526,7 @@
         </button>
       </div>
 
-      <!-- TAB 4: MODERATION & BAD WORD LOGS -->
+      
       <div id="ownerTabLogs" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">Flagged Words & Security Alerts</span>
@@ -1535,7 +1535,7 @@
         <div id="modLogsList" style="max-height:280px; overflow-y:auto;"></div>
       </div>
 
-      <!-- TAB 5: MAILBOX UPDATE COUNTDOWN TIMER -->
+      
       <div id="ownerTabTimer" style="display:none;">
         <div class="form-group">
           <label>Update Title (Shown in everyone's Mailbox)</label>
@@ -1559,7 +1559,7 @@
     </div>
   </div>
 
-  <!-- STAFF APPLY MODAL -->
+  
   <div class="modal-backdrop" id="staffApplyModal">
     <div class="modal-card" style="max-height:calc(100dvh - 40px); overflow-y:auto;">
       <h3>👮 Apply for Staff</h3>
@@ -1574,7 +1574,7 @@
     </div>
   </div>
 
-  <!-- WELCOME MODAL -->
+  
   <div class="modal-backdrop" id="welcomeModal">
     <div class="modal-card" style="text-align:center;">
       <h3>Welcome to NexusChat 👋</h3>
@@ -1585,7 +1585,7 @@
     </div>
   </div>
 
-  <!-- EDIT MESSAGE MODAL -->
+  
   <div class="modal-backdrop" id="editMsgModal">
     <div class="modal-card edit-card">
       <div class="edit-head"><span>✏️ Edit message</span><button class="icon-btn" id="editMsgX" aria-label="Close">✕</button></div>
@@ -1597,7 +1597,7 @@
     </div>
   </div>
 
-  <!-- SHOP MODAL -->
+  
   <div class="modal-backdrop" id="shopModal">
     <div class="modal-card" style="max-width:480px;">
       <div style="display:flex; justify-content:space-between; align-items:center;"><h3>🛒 Star Shop</h3><b id="shopStars">0 ⭐</b></div>
@@ -1607,7 +1607,7 @@
     </div>
   </div>
 
-  <!-- STARS MODAL -->
+  
   <div class="modal-backdrop" id="starsModal">
     <div class="modal-card">
       <h3>⭐ My Stars</h3>
@@ -1622,7 +1622,7 @@
     </div>
   </div>
 
-  <!-- PROFILE VIEW MODAL -->
+  
   <div class="modal-backdrop" id="profileViewModal">
     <div class="modal-card">
       <div class="pv-avatar" id="pvAvatar"></div>
@@ -1634,7 +1634,7 @@
     </div>
   </div>
 
-  <!-- TERMS & CONDITIONS MODAL (z-index 9999, above everything) -->
+  
   <div class="tnc-backdrop" id="tncModal" role="dialog" aria-modal="true" aria-labelledby="tncTitle">
     <div class="tnc-card">
       <h3 id="tncTitle">📜 Terms &amp; Conditions</h3>
@@ -1660,9 +1660,7 @@
   </div>
 
   <script>
-    /* ==========================================================================
-       1. SUPABASE CONFIGURATION
-       ========================================================================== */
+
     const SUPABASE_URL = "https://tifzrzfiapyeuqtfappd.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_1MFrs1S9tB7jJIr8DHoT0g_t8MNEEfj";
 
@@ -1670,28 +1668,15 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    /* ==========================================================================
-       2. SENSITIVE / BAD WORDS LIST (BLOCKED IN -18, LOGGED IN 18+)
-       ========================================================================== */
-    const SENSITIVE_WORDS = [
-      "fuck", "shit", "bitch", "asshole", "bastard", "dick", "pussy", "slut",
-      "whore", "nigger", "nigga", "faggot", "cunt", "porn", "sex", "nude",
-      "boobs", "penis", "vagina", "rape", "kill yourself", "kys",
-      "madarchod", "bhenchod", "bhosdike", "chutiya", "gandu", "randi",
-      "harami", "kamina", "lavde", "laude", "mc", "bc", "mkc", "bkl"
-    ];
-
-    function containsSensitiveWord(text) {
-      const clean = text.toLowerCase();
-      return SENSITIVE_WORDS.some((w) => {
-        const pattern = new RegExp(`(^|[^a-z0-9])${w}([^a-z0-9]|$)`, "i");
-        return pattern.test(clean);
-      });
+    async function textBlocked(text) {
+      try {
+        const { data } = await sb.rpc("text_blocked", { p_text: text });
+        return data === true;
+      } catch (e) {
+        return false;
+      }
     }
 
-    /* ==========================================================================
-       3. APP STATE & CONSTANTS
-       ========================================================================== */
     const AVATAR_COLORS = [
       "#6366f1", "#ec4899", "#10b981", "#f59e0b",
       "#3b82f6", "#8b5cf6", "#ef4444", "#14b8a6"
@@ -1761,9 +1746,6 @@
       toastContainer: $("toastContainer")
     };
 
-    /* ==========================================================================
-       4. UTILITIES (RELATIVE TIME, TOAST, SOUND, HASHING, COUNTDOWN)
-       ========================================================================== */
     function formatRelativeTime(isoString) {
       if (!isoString) return "Just now";
       const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 1000));
@@ -1870,9 +1852,6 @@
       return `<span class="user-badge ${glowClass}" style="background:${escapeHTML(badgeColor)};">${escapeHTML(badgeText)}</span>`;
     }
 
-    /* ==========================================================================
-       5. SUSPENSION CHECK & LIVE COUNTDOWN LOCK SCREEN
-       ========================================================================== */
     function checkSuspensionStatus(profileRow) {
       if (!profileRow || !profileRow.suspended_until) {
         $("suspendScreen").classList.remove("active");
@@ -1913,9 +1892,6 @@
       return true;
     }
 
-    /* ==========================================================================
-       6. AUTHENTICATION, PROFILE & ONE-TIME AGE LOCK
-       ========================================================================== */
     function setAuthModalMode(mode) {
       state.authMode = mode;
       const isLogin = mode === "login";
@@ -1962,7 +1938,6 @@
       }
       if (!sb) return showToast("Cloud database offline!", "var(--danger)");
 
-      // EDIT MODE
       if (state.authMode === "edit" && state.user) {
         state.user.displayName = dName;
         state.user.color = selectedColor;
@@ -2003,7 +1978,7 @@
       els.profileModal.classList.remove("open");
       await syncMyAccountFromServer();
       await loadAllData();
-      selectDefaultLobbyForAge();
+      selectDefaultRoom();
       showToast(`Welcome @${uName}! 🚀`, "var(--success)");
     }
 
@@ -2028,7 +2003,7 @@
       }
     }
 
-    function selectDefaultLobbyForAge() {
+    function selectDefaultRoom() {
       switchRoom({ id: "world_18plus", type: "world", title: "World Chat", subtitle: "Everyone • Live chat", avatarText: "🌍", avatarColor: "#6366f1", peerUsername: null });
     }
 
@@ -2052,7 +2027,7 @@
       localStorage.setItem("nexuschat_v2_user", JSON.stringify(state.user));
       updateSettingsModalUI();
       renderSidebar();
-      selectDefaultLobbyForAge();
+      selectDefaultRoom();
       showToast(`Age (${val}) permanently locked! 🔒`, "var(--success)");
     }
 
@@ -2074,9 +2049,6 @@
       showToast("Password saved! 🔒", "var(--success)");
     }
 
-    /* ==========================================================================
-       7. DATA OPERATIONS (PROFILES, REQUESTS, MAILBOX, TIMER, MESSAGES, DELETE)
-       ========================================================================== */
     async function loadAllData() {
       if (!sb || !state.user) return;
       const [profRes, reqRes, mailRes, timerRes] = await Promise.all([
@@ -2126,7 +2098,6 @@
       renderMessages();
     }
 
-    // Silent background sync every 2.5s (only re-renders if messages changed)
     async function syncActiveRoomSilently() {
       if (!sb || !state.user || !state.activeRoom?.id) return;
       const roomId = state.activeRoom.id;
@@ -2159,13 +2130,6 @@
       if (!rawText || !sb || !state.user) return;
       if (rawText.length > 1000) return showToast("Message too long (max 1000 characters).", "var(--warning)");
 
-      // World Chat word filter (everyone except the Owner)
-      if (state.activeRoom.id === "world_18plus" && state.user.role !== "owner" && containsSensitiveWord(rawText)) {
-        await sb.rpc("log_moderation_event", { p_username: state.user.username, p_room_id: "world_18plus", p_flagged_text: rawText, p_action_taken: "BLOCKED_IN_U18" });
-        els.messageInput.value = "";
-        return showToast("🚫 That word is not allowed in World Chat. It was reported to the Owner.", "var(--danger)");
-      }
-
       const payload = {
         room_id: state.activeRoom.id,
         sender: state.user.username,
@@ -2179,11 +2143,10 @@
       clearReply();
       playPopSound(true);
 
-      // Insert + return saved row immediately so UI renders without waiting for WebSocket
       const { data: sendRes, error } = await sb.rpc("app_send_message", { p_username: state.user.username, p_pass_hash: state.user.passHash || "", p_room_id: payload.room_id, p_text: payload.text });
       const data = sendRes && sendRes.ok ? sendRes.row : null;
       if (!error && sendRes && !sendRes.ok) {
-        showToast("Message not sent: " + sendRes.reason, "var(--danger)");
+        showToast(sendRes.reason === "blocked_word" ? "🚫 That word is not allowed in World Chat. It was reported to the Owner." : "Message not sent: " + sendRes.reason, "var(--danger)");
         return;
       }
 
@@ -2257,9 +2220,6 @@
       renderSidebar();
     }
 
-    /* ==========================================================================
-       8. OWNER PANEL ACTIONS (BADGE, SUSPEND, WARNING, LOGS, UPDATE TIMER)
-       ========================================================================== */
     async function ownerAssignBadge(resetToMember = false) {
       const target = $("ownerBadgeUser").value.replace(/^@/, "").trim().toLowerCase();
       const text = resetToMember ? "Member" : ($("ownerBadgeText").value.trim() || "Member");
@@ -2394,9 +2354,6 @@
       });
     }
 
-    /* ==========================================================================
-       9. SUPABASE REALTIME SUBSCRIPTIONS
-       ========================================================================== */
     function initRealtime() {
       if (!sb) return;
 
@@ -2477,9 +2434,6 @@
         });
     }
 
-    /* ==========================================================================
-       10. UI RENDERING ENGINE
-       ========================================================================== */
     function updateProfileUI() {
       if (!state.user) return;
       const srv = state.profilesMap[state.user.username];
@@ -2563,7 +2517,6 @@
         worldDiv.onclick = () => switchRoom({ id: "world_18plus", type: "world", title: "World Chat", subtitle: "Everyone • Live chat", avatarText: "🌍", avatarColor: "#6366f1", peerUsername: null });
         els.sidebarList.appendChild(worldDiv);
 
-        // Private DMs
         const lblDM = document.createElement("div");
         lblDM.className = "section-label";
         lblDM.textContent = "Private Direct Chats";
@@ -2696,7 +2649,7 @@
           });
         }
       } else if (state.activeTab === "mailbox") {
-        // LIVE UPDATE COUNTDOWN CARD AT TOP OF MAILBOX
+
         if (state.updateTimer && state.updateTimer.next_update_at) {
           const timerBox = document.createElement("div");
           timerBox.className = "update-countdown-card";
@@ -2819,7 +2772,6 @@
           </div>
         `;
 
-        // LONG PRESS (TOUCH) & RIGHT-CLICK (DESKTOP) SUPPORT
         let pressTimer = null;
         const bubble = row.querySelector(".msg-bubble");
 
@@ -2870,9 +2822,6 @@
       }
     }
 
-    /* ==========================================================================
-       11. EVENT LISTENERS & BOOT SEQUENCE
-       ========================================================================== */
     function setupEventListeners() {
       document.querySelectorAll(".nav-tab").forEach((btn) => {
         btn.onclick = () => {
@@ -2914,7 +2863,6 @@
 
       $("cancelReplyBtn").onclick = clearReply;
 
-      // Action Sheet Buttons
       $("sheetReplyBtn").onclick = () => {
         const m = state.selectedMsgForSheet;
         if (m) {
@@ -2950,7 +2898,6 @@
         if (e.target.id === "msgActionSheet") $("msgActionSheet").classList.remove("open");
       };
 
-      // Emojis
       QUICK_EMOJIS.forEach((em) => {
         const b = document.createElement("button");
         b.className = "emoji-btn";
@@ -3014,7 +2961,6 @@
         showToast(state.soundEnabled ? "Sound ON" : "Sound MUTED");
       };
 
-      // Settings Modal
       $("openSettingsBtn").onclick = () => {
         updateSettingsModalUI();
         els.settingsModal.classList.add("open");
@@ -3041,7 +2987,6 @@
       $("logoutBtn").onclick = doLogout;
       $("suspendLogoutBtn").onclick = doLogout;
 
-      // Owner Modal
       $("openOwnerPanelBtn").onclick = () => {
         if (state.user?.role !== "owner") return;
         switchOwnerTab("badges");
@@ -3060,7 +3005,6 @@
       $("refreshLogsBtn").onclick = ownerLoadModLogs;
       $("applyUpdateTimerBtn").onclick = ownerSaveUpdateTimer;
 
-      // Color Picker & Auth Modal
       let selectedColor = AVATAR_COLORS[0];
       AVATAR_COLORS.forEach((col, i) => {
         const sw = document.createElement("div");
@@ -3087,24 +3031,18 @@
 
       $("saveProfileBtn").onclick = () => handleAuthSubmit(selectedColor);
 
-      // Live 1-second tick for Mailbox Update Countdown
       setInterval(updateMailboxCountdownClock, 1000);
 
-      // Silent 2.5-second live room sync backup for mobile WebSockets
       setInterval(syncActiveRoomSilently, 2500);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) syncActiveRoomSilently();
       });
 
-      // Refresh relative timestamps every 30 seconds
       setInterval(() => {
         if (state.messages.length > 0) renderMessages();
       }, 30000);
     }
 
-    /* ==========================================================================
-       11. TERMS & CONDITIONS GATE + MESSAGE EDIT
-       ========================================================================== */
     const TNC_KEY = "nexuschat_tnc_accepted_v1";
 
     function isTncAccepted() {
@@ -3181,7 +3119,7 @@
         if (!clean) return showToast("Message cannot be empty!", "var(--warning)");
         if (clean.length > 1000) return showToast("Max 1000 characters.", "var(--warning)");
         if (clean === body) return;
-        if (state.activeRoom.id === "world_18plus" && state.user.role !== "owner" && containsSensitiveWord(clean)) {
+        if (state.activeRoom.id === "world_18plus" && state.user.role !== "owner" && (await textBlocked(clean))) {
           return showToast("🚫 Restricted word blocked in -18 Lobby!", "var(--danger)");
         }
 
@@ -3201,9 +3139,6 @@
       };
     }
 
-    /* ==========================================================================
-       12. PHASE 1: PROFILE PICTURES, PROFILE POPUP, BIO, @MENTIONS
-       ========================================================================== */
     let pendingAvatarBlob = null;
     let pendingBuiltin = null;
     let pendingExt = "jpg";
@@ -3263,7 +3198,7 @@
 
     async function saveProfileExtras() {
       const bio = $("inputBio").value.trim().slice(0, 150);
-      if (bio && containsSensitiveWord(bio)) { showToast("Your bio has a restricted word.", "var(--danger)"); return false; }
+      if (bio && (await textBlocked(bio))) { showToast("Your bio has a restricted word.", "var(--danger)"); return false; }
       let url = pendingBuiltin;
       if (pendingAvatarBlob) {
         const path = `${state.user.username}/${Date.now()}.${pendingExt}`;
@@ -3328,7 +3263,7 @@
 
     function closePV() { $("profileViewModal").classList.remove("open"); }
 
-    function initPhase1() {
+    function initProfileFeatures() {
       $("profileViewModal").onclick = (e) => { if (e.target.id === "profileViewModal") closePV(); };
       els.myAvatar.style.cursor = "pointer";
       els.myAvatar.onclick = () => state.user && openProfileView(state.user.username);
@@ -3366,9 +3301,6 @@
       };
     }
 
-    /* ==========================================================================
-       13. PHASE 2: CRIMSON COBRA FRAME, SHINING NAME, STARS
-       ========================================================================== */
     const COBRA_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d55"/><stop offset="1" stop-color="#6b0017"/></linearGradient></defs><path d="M3 52A47 52 0 0 1 97 52L93.5 50A43.5 43.5 0 0 0 6.5 50Z" fill="url(#g)" stroke="#2a000c" stroke-width="1.2"/><circle cx="50" cy="50" r="41" fill="none" stroke="url(#g)" stroke-width="5"/><circle cx="50" cy="50" r="41" fill="none" stroke="#ffc2cf" stroke-width="1.4" stroke-dasharray="2.5 3.5" opacity=".75"><animate attributeName="stroke-dashoffset" values="0;-6" dur="1.2s" repeatCount="indefinite"/></circle><ellipse cx="50" cy="6" rx="7" ry="5.5" fill="#9b0d26" stroke="#2a000c" stroke-width="1"/><circle cx="46.5" cy="5" r="1.5" fill="#ffd60a"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="53.5" cy="5" r="1.5" fill="#ffd60a"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></circle></svg>';
     let starInfo = null;
     const PFP_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="b" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#7a0f26"/><stop offset="1" stop-color="#1a0005"/></radialGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4183a"/><stop offset="1" stop-color="#5c0011"/></linearGradient><pattern id="s" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M0 6Q3.5 0 7 6" stroke="#ff9db0" stroke-opacity=".28" fill="none"/></pattern></defs><rect width="100" height="100" fill="url(#b)"/><ellipse cx="50" cy="54" rx="36" ry="42" fill="url(#h)" stroke="#ff6b87" stroke-width="1.2"><animate attributeName="ry" values="42;44.5;42" dur="2.6s" repeatCount="indefinite"/></ellipse><ellipse cx="50" cy="54" rx="36" ry="42" fill="url(#s)"/><ellipse cx="50" cy="52" rx="16" ry="22" fill="#9b0d26" stroke="#2a000c" stroke-width="1.2"/><ellipse cx="43" cy="46" rx="4.4" ry="3.4" fill="#ffd60a"><animate attributeName="opacity" values="1;.5;1" dur="1.6s" repeatCount="indefinite"/></ellipse><ellipse cx="57" cy="46" rx="4.4" ry="3.4" fill="#ffd60a"><animate attributeName="opacity" values="1;.5;1" dur="1.6s" repeatCount="indefinite"/></ellipse><ellipse cx="43" cy="46" rx="1" ry="3" fill="#1a0005"/><ellipse cx="57" cy="46" rx="1" ry="3" fill="#1a0005"/><path d="M46 60q4 3 8 0" stroke="#2a000c" stroke-width="1.3" fill="none"/><path d="M50 62v10m0 0l-3.5 5m3.5-5l3.5 5" stroke="#ff2d55" stroke-width="1.7" fill="none" stroke-linecap="round"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.5;.56;.72;.78;1" dur="2.6s" repeatCount="indefinite"/></path></svg>';
@@ -3414,7 +3346,7 @@
       $("sEarned").textContent = `Earned today: ${d.earned}/${myRole() === "staff" ? 60 : 50}`;
     }
 
-    function initPhase2() {
+    function initStarsAndFrames() {
       const st = document.createElement("style");
       st.textContent = '.frame-crimson_cobra::after{content:"";position:absolute;inset:-16%;animation:cobraGlow 2.2s ease-in-out infinite;background:url("data:image/svg+xml,' + encodeURIComponent(COBRA_SVG) + '") center/100% 100% no-repeat;pointer-events:none;z-index:2;}';
       document.head.appendChild(st);
@@ -3450,9 +3382,6 @@
       setInterval(starBeat, 60000);
     }
 
-    /* ==========================================================================
-       14. PHASE 3: SHOP, BADGE REQUESTS, EDIT UI + SYNC, RAPID-CLICK GUARD
-       ========================================================================== */
     function guarded(key, fn, gap) {
       let busy = false, last = 0, hits = [], lockUntil = 0;
       return async function (...a) {
@@ -3496,7 +3425,7 @@
       const clean = $("editMsgText").value.trim();
       if (!clean) return showToast("Message cannot be empty!", "var(--warning)");
       if (clean === $("editOrig").textContent) return closeEdit();
-      if (state.activeRoom.id === "world_18plus" && state.user.role !== "owner" && containsSensitiveWord(clean)) return showToast("🚫 Restricted word blocked in World Chat!", "var(--danger)");
+      if (state.activeRoom.id === "world_18plus" && state.user.role !== "owner" && (await textBlocked(clean))) return showToast("🚫 Restricted word blocked in World Chat!", "var(--danger)");
       const btn = $("editSave");
       btn.disabled = true;
       btn.textContent = "Saving...";
@@ -3601,7 +3530,7 @@
     async function requestBadge() {
       const t = $("badgeInput").value.trim();
       if (t.length < 2 || t.length > 20) return showToast("Badge text must be 2-20 characters.", "var(--warning)");
-      if (containsSensitiveWord(t)) return showToast("That text is not allowed.", "var(--danger)");
+      if (await textBlocked(t)) return showToast("That text is not allowed.", "var(--danger)");
       const { data, error } = await sb.rpc("request_badge", rpcArgs({ p_text: t }));
       if (error || data !== "OK") return showToast(data || error?.message, "var(--danger)");
       showToast("Request sent to the Owner! 1000 ⭐ are on hold.", "var(--success)");
@@ -3635,7 +3564,7 @@
     sendFriendRequest = guarded("friend", sendFriendRequest, 1000);
     respondToRequest = guarded("respond", respondToRequest, 1000);
 
-    function initPhase3() {
+    function initShopAndEdit() {
       $("sheetEditBtn").onclick = () => {
         const m = state.selectedMsgForSheet;
         $("msgActionSheet").classList.remove("open");
@@ -3653,9 +3582,6 @@
       initEditSync();
     }
 
-    /* ==========================================================================
-       15. SMALL UPDATES: INVITE, OWNER GIFTS, WELCOME, NEW-MESSAGES BUTTON, TYPING
-       ========================================================================== */
     async function inviteFriends() {
       const url = "https://shadox-js.github.io/nexus-chat/";
       const text = "Join me on NexusChat: live lobbies, stars and custom frames!";
@@ -3699,7 +3625,6 @@
     }
     giftItem = guarded("gitem", giftItem, 800);
 
-    // keep reading position + "N new messages" button + empty lobby text
     const _renderMessages = renderMessages;
     let lastCount = 0, lastRoom = null, unseen = 0, forceBottom = false;
     renderMessages = function () {
@@ -3737,7 +3662,6 @@
       try { return await _sendWrapped.apply(this, arguments); } finally { setTimeout(() => (forceBottom = false), 1500); }
     };
 
-    // typing indicator (one small broadcast channel per room)
     let typCh = null, typRoom = null, typTimers = {}, lastTypeSent = 0;
     function renderTyping() {
       const now = Date.now(), bar = $("typingBar");
@@ -3747,7 +3671,7 @@
       bar.style.display = "block";
     }
 
-    function initPhase4() {
+    function initSmallUpdates() {
       $("inviteBtn").onclick = inviteFriends;
 
       const WK = "nexuschat_welcome_v1";
@@ -3795,9 +3719,6 @@
       }, 800);
     }
 
-    /* ==========================================================================
-       16. STAFF SYSTEM (ROUND A): APPLY, REVIEW, PERKS, STAFF CHAT
-       ========================================================================== */
     function myRole() {
       const p = state.user && state.profilesMap[state.user.username];
       return (p && p.role) || (state.user && state.user.role) || "user";
@@ -3915,7 +3836,7 @@
     }
     togglePerk = guarded("perk", togglePerk, 700);
 
-    function initPhase5() {
+    function initStaffTools() {
       const GOLD = COBRA_SVG.replace(/#ff2d55/g, "#ffd54a").replace(/#6b0017/g, "#a87500").replace(/#ffc2cf/g, "#fff3b0").replace(/#9b0d26/g, "#c98a00").replace(/#ffd60a/g, "#ff3b3b");
       const st = document.createElement("style");
       st.textContent = '.frame-golden_cobra::after{content:"";position:absolute;inset:-16%;animation:goldGlow 2.2s ease-in-out infinite;background:url("data:image/svg+xml,' + encodeURIComponent(GOLD) + '") center/100% 100% no-repeat;pointer-events:none;z-index:2;}';
@@ -3925,10 +3846,7 @@
       $("staffApplyModal").onclick = (e) => { if (e.target.id === "staffApplyModal") $("staffApplyModal").classList.remove("open"); };
     }
 
-    /* ==========================================================================
-       17. SYNC FIXES: AUTO-REFRESH PROFILES/ROLES, NEW-VERSION BANNER
-       ========================================================================== */
-    const APP_BUILD = "2026-12-06-r7";
+    const APP_BUILD = "2026-12-07-r8";
     const SYNC_FIELDS = ["role", "staff_title", "staff_title_on", "staff_bubble_on", "staff_frame_on", "frame", "name_style", "bubble_style", "avatar_url", "badge_text", "bio", "display_name"];
 
     function applyComposerLock() {
@@ -3985,7 +3903,7 @@
       } catch (e) {}
     }
 
-    function initPhase6() {
+    function initSyncTools() {
       if (sessionStorage.getItem("nexus_relogin")) {
         sessionStorage.removeItem("nexus_relogin");
         setTimeout(() => showToast("Please log in again. A password is now required for every account.", "var(--warning)"), 1500);
@@ -4016,14 +3934,13 @@
 
       setupEventListeners();
       initUpgrades();
-      initPhase1();
-      initPhase2();
-      initPhase3();
-      initPhase4();
-      initPhase5();
-      initPhase6();
+      initProfileFeatures();
+      initStarsAndFrames();
+      initShopAndEdit();
+      initSmallUpdates();
+      initStaffTools();
+      initSyncTools();
 
-      // Migrate v1 user session seamlessly if present
       const savedV2 = localStorage.getItem("nexuschat_v2_user");
       const savedV1 = localStorage.getItem("nexuschat_current_user");
 
@@ -4045,7 +3962,7 @@
       if (state.user) {
         await syncMyAccountFromServer();
         await loadAllData();
-        selectDefaultLobbyForAge();
+        selectDefaultRoom();
       } else {
         setAuthModalMode("create");
         els.profileModal.classList.add("open");
@@ -4055,6 +3972,6 @@
     }
 
     bootApp();
-  </script>
+</script>
 </body>
 </html>
