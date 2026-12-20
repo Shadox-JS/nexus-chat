@@ -2063,7 +2063,6 @@
 
       if (profRes.data) {
         state.profilesList = profRes.data;
-        state.profilesMap = {};
         profRes.data.forEach((p) => {
           state.profilesMap[p.username] = p;
         });
@@ -2838,6 +2837,8 @@
       els.sidebarSearchInput.oninput = (e) => {
         state.searchQuery = e.target.value;
         renderSidebar();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => searchProfiles(e.target.value), 300);
       };
 
       $("quickSendReqBtn").onclick = () => {
@@ -3174,7 +3175,7 @@
     function notifyMentions(text) {
       if (!sb || !state.user || state.activeRoom.type !== "world" || state.activeRoom.id === "staff_hub") return;
       const names = [...new Set((text.toLowerCase().match(/@([a-z0-9_]{3,20})/g) || []).map((x) => x.slice(1)))]
-        .filter((n) => n !== state.user.username && state.profilesMap[n]).slice(0, 3);
+        .filter((n) => n !== state.user.username).slice(0, 3);
       names.forEach((n) => sb.rpc("notify_mention", {
         p_from: state.user.username, p_pass_hash: state.user.passHash || "",
         p_to: n, p_room_id: state.activeRoom.id, p_snippet: text.slice(0, 80)
@@ -3220,8 +3221,14 @@
     }
 
     function openProfileView(username) {
+      if (!state.profilesMap[username]) {
+        ensureProfiles([username]).then(() => {
+          if (state.profilesMap[username]) openProfileView(username);
+          else showToast("Profile not found.", "var(--warning)");
+        });
+        return;
+      }
       const prof = state.profilesMap[username];
-      if (!prof) return showToast("Profile not found.", "var(--warning)");
       const me = state.user.username;
       paintAvatarEl($("pvAvatar"), username, username === me ? state.user.color : "#3b82f6");
       $("pvName").textContent = prof.display_name || username;
@@ -3609,7 +3616,9 @@
     async function giftStars(sign) {
       const u = $("giftUser").value.trim().toLowerCase().replace(/^@/, "");
       const n = parseInt($("giftAmt").value, 10);
-      if (!u || !state.profilesMap[u]) return showToast("User not found.", "var(--warning)");
+      if (!u) return showToast("User not found.", "var(--warning)");
+      await ensureProfiles([u]);
+      if (!state.profilesMap[u]) return showToast("User not found.", "var(--warning)");
       if (!n || n < 1 || n > 100000) return showToast("Enter stars between 1 and 100000.", "var(--warning)");
       const { data, error } = await sb.rpc("owner_give_stars", { p_owner: state.user.username, p_pass_hash: state.user.passHash || "", p_target: u, p_amount: n * sign });
       if (error || data !== "OK") return showToast("Failed: " + (data || error?.message), "var(--danger)");
@@ -3619,7 +3628,9 @@
 
     async function giftItem() {
       const u = $("giftUser").value.trim().toLowerCase().replace(/^@/, "");
-      if (!u || !state.profilesMap[u]) return showToast("User not found.", "var(--warning)");
+      if (!u) return showToast("User not found.", "var(--warning)");
+      await ensureProfiles([u]);
+      if (!state.profilesMap[u]) return showToast("User not found.", "var(--warning)");
       const { data, error } = await sb.rpc("owner_gift_item", { p_owner: state.user.username, p_pass_hash: state.user.passHash || "", p_target: u, p_item: $("giftItem").value });
       if (error || data !== "OK") return showToast("Failed: " + (data || error?.message), "var(--danger)");
       showToast("Gift sent 🎁", "var(--success)");
@@ -3634,6 +3645,8 @@
       const near = a.scrollHeight - a.scrollTop - a.clientHeight < 140;
       const top = a.scrollTop, before = lastCount;
       _renderMessages();
+      const miss = [...new Set(state.messages.map((m) => m.sender))].filter((u) => !state.profilesMap[u] && !missingProfiles.has(u));
+      if (miss.length) ensureProfiles(miss).then((c) => { if (c) renderMessages(); });
       const n = state.messages.length;
       if (n >= 200) {
         const note = document.createElement("div");
@@ -3725,7 +3738,7 @@
       return (p && p.role) || (state.user && state.user.role) || "user";
     }
 
-    const APP_BUILD = "2026-12-08-r10";
+    const APP_BUILD = "2026-12-17-r11";
     const SYNC_FIELDS = ["role", "staff_title", "staff_title_on", "staff_bubble_on", "staff_frame_on", "frame", "name_style", "bubble_style", "avatar_url", "badge_text", "bio", "display_name"];
 
     const _loadAllData = loadAllData;
@@ -3737,20 +3750,71 @@
         return;
       }
       await _loadAllData();
+      await hydrateVisible();
       const me = state.user && state.profilesMap[state.user.username];
       if (me) state.user.role = me.role || state.user.role;
     };
+
+    const missingProfiles = new Set();
+    let searchTimer = null;
+
+    function visibleNames() {
+      const set = new Set([state.user && state.user.username]);
+      state.messages.forEach((m) => set.add(m.sender));
+      state.requests.forEach((r) => { set.add(r.from_user); set.add(r.to_user); });
+      return [...set].filter(Boolean);
+    }
+
+    async function ensureProfiles(names) {
+      const need = [...new Set(names)].filter((u) => u && !state.profilesMap[u] && !missingProfiles.has(u));
+      let changed = false;
+      for (let i = 0; i < need.length; i += 100) {
+        const chunk = need.slice(i, i + 100);
+        const { data } = await sb.from("public_profiles").select("*").in("username", chunk);
+        const got = new Set((data || []).map((p) => p.username));
+        (data || []).forEach((p) => { state.profilesMap[p.username] = p; changed = true; });
+        chunk.forEach((u) => { if (!got.has(u)) missingProfiles.add(u); });
+      }
+      return changed;
+    }
+
+    async function hydrateVisible() {
+      if (!sb || !state.user) return;
+      let changed = await ensureProfiles(visibleNames());
+      if (!Object.values(state.profilesMap).some((p) => p.role === "owner")) {
+        const { data } = await sb.from("public_profiles").select("*").eq("role", "owner");
+        (data || []).forEach((p) => { state.profilesMap[p.username] = p; changed = true; });
+      }
+      if (changed) { renderSidebar(); renderMessages(); }
+    }
+
+    async function searchProfiles(raw) {
+      const q = String(raw || "").toLowerCase().replace(/[^a-z0-9_ ]/g, "").trim();
+      if (q.length < 2 || !sb) return;
+      const { data } = await sb.from("public_profiles").select("*").or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).limit(30);
+      let added = false;
+      (data || []).forEach((p) => {
+        if (!state.profilesMap[p.username]) { state.profilesMap[p.username] = p; added = true; }
+        if (!state.profilesList.some((x) => x.username === p.username)) { state.profilesList.push(p); added = true; }
+      });
+      if (added) renderSidebar();
+    }
 
     async function quietRefresh() {
       if (!sb || !state.user || document.hidden) return;
       const { data } = await sb.from("public_profiles").select("*").order("created_at", { ascending: false }).limit(1000);
       if (!data) return;
+      const have = new Set(data.map((p) => p.username));
+      const extra = visibleNames().filter((u) => !have.has(u)).slice(0, 150);
+      const owners = await sb.from("public_profiles").select("*").eq("role", "owner");
+      const more = extra.length ? await sb.from("public_profiles").select("*").in("username", extra) : { data: [] };
+      const all = data.concat(owners.data || [], more.data || []);
       const sig = (p) => SYNC_FIELDS.map((k) => p[k]).join("|");
-      const changed = data.length !== state.profilesList.length || data.some((p) => { const o = state.profilesMap[p.username]; return !o || sig(o) !== sig(p); });
+      let changed = data.length !== state.profilesList.length;
+      all.forEach((p) => { const o = state.profilesMap[p.username]; if (!o || sig(o) !== sig(p)) changed = true; });
       if (!changed) return;
       state.profilesList = data;
-      state.profilesMap = {};
-      data.forEach((p) => (state.profilesMap[p.username] = p));
+      all.forEach((p) => (state.profilesMap[p.username] = p));
       const me = state.profilesMap[state.user.username];
       if (me) { state.user.role = me.role || state.user.role; checkSuspensionStatus(me); }
       updateProfileUI();
